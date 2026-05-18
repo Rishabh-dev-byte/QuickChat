@@ -12,16 +12,8 @@ export const AuthContextProvider = ({ children }) => {
   const [token, setToken] = useState(localStorage.getItem("token"));
   const [authUser, setAuthUser] = useState(null);
   const [onlineUsers, setOnlineUsers] = useState([]);
-  const [socket, setSocket] = useState([]);
-  const value = {
-    axios,
-    authUser,
-    onlineUsers,
-    socket,
-    login,
-    logout,
-    updateprofile
-  };
+  const [socket, setSocket] = useState(null);
+ 
 
   const checkAuth = async () => {
     try {
@@ -106,11 +98,22 @@ export const AuthContextProvider = ({ children }) => {
     }
     checkAuth();
   }, []);
+
+   const value = {
+    axios,
+    authUser,
+    onlineUsers,
+    socket,
+    login,
+    logout,
+    updateprofile
+  };
+  
   return (
-    <AuthContext.Provider value={{ value }}>{children}</AuthContext.Provider>
+    <AuthContext.Provider value={value }>{children}</AuthContext.Provider>
   );
 };
 
-export const context = () => {
+export const useAuthContext = () => {
   return useContext(AuthContext);
 };

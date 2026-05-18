@@ -1,13 +1,16 @@
 import React, { useState } from 'react'
 import assets from '../assets/assets'
+import { useAuthContext } from '../context/AuthContext'
+import { signUp } from '../../../server/src/controllers/user.controller'
 
 const LoginPage = () => {
   const[currState,setCurrstate] = useState("sign-up")
   const[fullName,setFullname] = useState("")
   const[Email,setEmail] = useState("")
   const[Bio,setBio] = useState("")
-  const[Password,setPassword] = useState("")
+  const[password,setPassword] = useState("")
   const[isDataSubmitted,setisDataSubmitted] = useState("")
+  const {login} = useAuthContext()
 
   const onHandleSubmit=(event)=>{
     event.preventDefault()
@@ -15,7 +18,7 @@ const LoginPage = () => {
     if(currState === "sign-up" && !isDataSubmitted){
       setisDataSubmitted(true)
     }
-
+    login(currState=="sign-up"?signup:login,{fullName,Email,Bio,password})
   }
   return (
     <div className='min-h-screen bg-cover bg-center flex items-center justify-center gap-8
@@ -35,7 +38,7 @@ const LoginPage = () => {
        {!isDataSubmitted && (
         <>
         <input onChange={(e)=>{setEmail(e.target.value)}} value={Email} type='email'placeholder='Email' required className='p-2 border border-gray-500 rounded-md focus:outline-none'/>
-        <input onChange={(e)=>{setPassword(e.target.value)}} value={Password} type='password'placeholder='Password' required className='p-2 border border-gray-500 rounded-md focus:outline-none'/>
+        <input onChange={(e)=>{setPassword(e.target.value)}} value={password} type='password'placeholder='Password' required className='p-2 border border-gray-500 rounded-md focus:outline-none'/>
         </>
        )}
        {currState === "sign-up" && isDataSubmitted && (

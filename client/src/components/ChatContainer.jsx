@@ -19,6 +19,7 @@ const ChatContainer = ({ setSelectedUser, selectedUser }) => {
           alt=""
           className="md:hidden max-w-7"
         />
+        
         <img
           src={assets.help_icon}
           alt=""

@@ -17,4 +17,3 @@ router.route("/updateprofile").patch(verifyJWT,updateProfile)
 
 
 export default router
-

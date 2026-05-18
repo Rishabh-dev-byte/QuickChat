@@ -20,10 +20,10 @@ const generateAccessTokenAndRefreshToken = async (userId) => {
 };
 
 const signUp = asyncHandler(async (req, res) => {
-  const { fullName, password, Bio, email } = req.body;
+  const { fullName, password, Bio, Email } = req.body;
 
   if (
-    [fullName, email, password,Bio].some((field) => {
+    [fullName, Email, password,Bio].some((field) => {
       field?.trim == "";
     })
   ) {
@@ -31,7 +31,7 @@ const signUp = asyncHandler(async (req, res) => {
   }
 
   const existedUser = User.findOne({
-    or: [{ fullName }, { email }],
+    or: [{ fullName }, { Email }],
   });
 
   if (existedUser) {
@@ -52,7 +52,7 @@ const signUp = asyncHandler(async (req, res) => {
 
   const user = await User.create({
     fullName,
-    email,
+    Email,
     avatar: avatar.url,
     password,
   });
@@ -71,14 +71,14 @@ const signUp = asyncHandler(async (req, res) => {
 });
 
 const Login = asyncHandler(async (req, res) => {
-  const { FullName, email, password } = req.body;
+  const { FullName, Email, password } = req.body;
 
-  if (!FullName && !email) {
+  if (!FullName && !Email) {
     throw new ApiError(400, "email or FullName is missing");
   }
 
   const user = User.findOne({
-    or: [{ FullName }, { email }],
+    or: [{ FullName }, { Email }],
   });
 
   if (!user) {

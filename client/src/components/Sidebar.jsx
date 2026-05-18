@@ -24,7 +24,7 @@ const Sidebar = ({setSelectedUser,selectedUser}) => {
 
             <div className='flex gap-2 item-centre rounded-full bg-[#282142] h-full py-3 px-4 mt-5'>
                 <img src={assets.search_icon} alt='searchbar' className='w-3'/>
-                <input type='text' placeholder='search by name...' className='bg-transparent text-white text-xs border-none outline-none flex-1'/>
+                <input type='text' placeholder='Search by name...' className='bg-transparent text-white text-xs border-none outline-none flex-1'/>
             </div>
 
         </div>

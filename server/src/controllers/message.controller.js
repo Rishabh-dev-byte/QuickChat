@@ -37,9 +37,9 @@ const getMessages = asyncHandler(async(req,res)=>{
 })
 
 const toggleSeen = asyncHandler(async(req,res)=>{
-      const {userId} = req.params
+      const {messageId} = req.params
       
-      const toggle = await Message.findByIdAndUpdate(userId,{$set:{
+      const toggle = await Message.findByIdAndUpdate(messageId,{$set:{
         seen:true
       }},{new:true})
 

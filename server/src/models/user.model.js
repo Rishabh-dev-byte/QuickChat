@@ -7,7 +7,7 @@ const userSchema = new Schema({
         type:String,
         required:true,
     },
-    email:{
+    Email:{
         type:String,
         required:true,
         unique:true,
