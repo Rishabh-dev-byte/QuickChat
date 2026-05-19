@@ -28,8 +28,9 @@ export const AuthContextProvider = ({ children }) => {
   };
 
   const login = async (state, credentials) => {
-    const { data } = await axios.post(`/users/${state}`, credentials);
+    
     try {
+      const { data } = await axios.post(`/users/${state}`, credentials);
       if (data.success) {
         setAuthUser(data.data);
         connectSocket(data.data);
@@ -54,7 +55,7 @@ export const AuthContextProvider = ({ children }) => {
       setOnlineUsers([]);
       axios.defaults.headers.common["token"] = null;
       toast.success("logged out successfully");
-      socket.diconnect();
+      socket.disconnect();
     } catch (error) {
       toast.error(error.message);
     }
@@ -77,7 +78,7 @@ export const AuthContextProvider = ({ children }) => {
 
   // connect socket function to handle socket function and update online users
   const connectSocket = (userData) => {
-    if (!userData || !socket?.connected) return;
+    if (!userData) return;
     //Create a new socket connection
     const newSocket = io(backendUrl, {
       query: {
@@ -108,7 +109,7 @@ export const AuthContextProvider = ({ children }) => {
     logout,
     updateprofile
   };
-  
+
   return (
     <AuthContext.Provider value={value }>{children}</AuthContext.Provider>
   );

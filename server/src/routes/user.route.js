@@ -6,7 +6,7 @@ import { verifyJWT } from "../middlewares/auth.middleware.js";
 const router=Router()
 
 router.route("/signup").post(
-    upload.single("avatar"),signUp
+    signUp
 )
 
 router.route("/login").post(Login)

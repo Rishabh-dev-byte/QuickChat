@@ -20,40 +20,28 @@ const generateAccessTokenAndRefreshToken = async (userId) => {
 };
 
 const signUp = asyncHandler(async (req, res) => {
-  const { fullName, password, Bio, Email } = req.body;
-
+  const { fullName, password, bio, email } = req.body;
+  
   if (
-    [fullName, Email, password,Bio].some((field) => {
-      field?.trim == "";
-    })
+    [fullName, email, password,bio].some((field) => 
+      field?.trim() == ""
+    )
   ) {
     throw new ApiError(400, "all fields are required");
   }
 
-  const existedUser = User.findOne({
-    or: [{ fullName }, { Email }],
+  const existedUser =  await User.findOne({
+    $or: [{ fullName }, { email }],
   });
 
   if (existedUser) {
     throw new ApiError(409, "user with this email or password already exist");
   }
 
-  const avatarLocalPath = req.file?.path;
-
-  if (!avatarLocalPath) {
-    throw new ApiError(400, "avatar file not uploaded");
-  }
-
-  const avatar = await uploadOnCloudinary(avatarLocalPath);
-
-  if (!avatar.url) {
-    throw new ApiError(400, "avatar file missing");
-  }
-
-  const user = await User.create({
+   const user = await User.create({
     fullName,
-    Email,
-    avatar: avatar.url,
+    email,
+    bio,
     password,
   });
 
@@ -71,14 +59,14 @@ const signUp = asyncHandler(async (req, res) => {
 });
 
 const Login = asyncHandler(async (req, res) => {
-  const { FullName, Email, password } = req.body;
+  const { email, password } = req.body;
 
-  if (!FullName && !Email) {
-    throw new ApiError(400, "email or FullName is missing");
+  if (!email) {
+    throw new ApiError(400, " user with this email is missing");
   }
 
-  const user = User.findOne({
-    or: [{ FullName }, { Email }],
+  const user = await User.findOne({
+      email 
   });
 
   if (!user) {

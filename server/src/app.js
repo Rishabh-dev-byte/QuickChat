@@ -7,7 +7,7 @@ import {Server} from "socket.io"
 const app = express()
 // express cannot handle special HTTP request
 // WebSockets need access to the HTTP server because they rely on a special “upgrade” request that only the HTTP server can handle.
-const server = http.createServer(app) //It creates an HTTP server using Node.js and attaches your app to it
+ export const server = http.createServer(app) //It creates an HTTP server using Node.js and attaches your app to it
 
 //initialize socket.io server
 export const io = new Server(server,{
