@@ -1,17 +1,30 @@
 import React, { useState } from 'react'
 import assets from '../assets/assets'
 import { useNavigate } from 'react-router-dom'
+import { useAuthContext } from '../context/AuthContext'
 
 const ProfilePage = () => {
   const[Profileimg,setProfileimg]=useState("")
   const[Bio,setBio]=useState("")
   const[Name,setName]=useState("")
   const navigate = useNavigate()
+  const {authUser,updateprofile} = useAuthContext()
 
-  const handleSubmit=(event)=>{
-    event.preventDefault()
-    navigate("/")
+ const handleSubmit = async (event) => {
+  event.preventDefault();
+
+  const formData = new FormData();
+
+  formData.append("fullName", Name);
+  formData.append("bio", Bio);
+
+  if (Profileimg) {
+    formData.append("avatar", Profileimg); 
   }
+
+  await updateprofile(formData);
+  navigate("/");
+};
 
 
   return (

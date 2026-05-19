@@ -13,7 +13,7 @@ router.route("/login").post(Login)
 router.route("/logout").post(verifyJWT,logoutUser)
 router.route("/getuser").get(verifyJWT,getCurrentUser)
 router.route("/changepassword").post(verifyJWT,changePassword)
-router.route("/updateprofile").patch(verifyJWT,updateProfile)
+router.route("/updateprofile").patch(verifyJWT, upload.single("avatar"),updateProfile)
 
 
 export default router

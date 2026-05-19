@@ -133,16 +133,16 @@ const logoutUser = asyncHandler(async(req,res)=>{
     .json(new ApiResponse(200,{},"user logged out"))
 })
 
-const getCurrentUser = asyncHandler(async(req,res)=>{
-     const user = User.findById(req.user._id)
-
-     if(!user){
-      throw new ApiError(400,"user not found")
-     }
-
-     return res.status(200).json(new ApiResponse(200,user,"user fetched successfully"))
-
+const getCurrentUser = asyncHandler(async(req, res) => {
+    return res
+    .status(200)
+    .json(new ApiResponse(
+        200,
+        req.user,
+        "User fetched successfully"
+    ))
 })
+
 
 const changePassword = asyncHandler(async(req,res)=>{
       const {oldpassword,newpassword} = req.body
@@ -169,8 +169,8 @@ const changePassword = asyncHandler(async(req,res)=>{
 
 const updateProfile = asyncHandler(async(req,res)=>{
    const {name,bio} = req.body
+   
    const avatarLocalPath = req.file?.path
-
    const updatedFields ={}
 
    if(avatarLocalPath){
@@ -186,7 +186,7 @@ const updateProfile = asyncHandler(async(req,res)=>{
    }
 
    if(bio){
-    updatedFields.Bio=bio
+    updatedFields.bio=bio
    }
 
    if(Object.keys(updatedFields).length === 0){

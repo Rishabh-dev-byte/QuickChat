@@ -61,9 +61,9 @@ export const AuthContextProvider = ({ children }) => {
     }
   };
 
-  const updateprofile = async(body)=>{
+  const updateprofile = async(formData)=>{
     try {
-        const {data} = await axios.patch("/users/updateprofile",body)
+        const {data} = await axios.patch("/users/updateprofile",formData)
         if(data.success){
             setAuthUser(data.data)
             toast.success("profile update successful")
