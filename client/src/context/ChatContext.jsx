@@ -84,7 +84,11 @@ export const ChatContextProvider = ({ children }) => {
     return ()=>unsubscribeToMessage()
    },[socket,selectedUsers])
 
-
+   const value={
+    message,users,unseenmessage,selectedUsers,setUnseenMessage,getUsers,
+    getMessages,sendMessage,subscribeToMessage,unsubscribeToMessage,
+    setSelectedUser, setMessage
+   }
   return <chatContext.Provider value={value}>{children}</chatContext.Provider>;
 };
 
