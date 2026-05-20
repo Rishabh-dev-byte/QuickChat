@@ -1,67 +1,91 @@
-import React from 'react'
-import { useState } from 'react'
-import { createContext } from 'react'
-import { useAuthContext } from './AuthContext'
+import React from "react";
+import { useState } from "react";
+import { createContext } from "react";
+import { useAuthContext } from "./AuthContext";
+import { useEffect } from "react";
 
-export const chatContext = createContext()
+export const chatContext = createContext();
 
-const [message,setMessage] = useState([])
-const [users,setUsers]=useState([])
-const [unseenmessage,setUnseenMessage] = useState({})
-const [selectedUsers,setSelectedUser] = useState(null)
+const [message, setMessage] = useState([]);
+const [users, setUsers] = useState([]);
+const [unseenmessage, setUnseenMessage] = useState({});
+const [selectedUsers, setSelectedUser] = useState(null);
 
-const{axios,socket} = useAuthContext()
+const { axios, socket } = useAuthContext();
 
-export const ChatContextProvider = ({children}) => {
+export const ChatContextProvider = ({ children }) => {
+  const getUsers = async () => {
+    try {
+      const { data } = await axios.get("messages/getsidebarusers");
+      if (data.success) {
+        setUsers(data.data.filteredUsers);
+        setUnseenMessage(data.data.unseenMessages);
+      }
+    } catch (error) {
+      toast.error(error.message);
+    }
+  };
+
+  // function to get messages by a particular user
+  const getMessages = async (userId) => {
+    try {
+      const { data } = await axios.get(`messages/getmessage/${userId}`);
+      if (data.success) {
+        setMessage(data.data.messages);
+      }
+    } catch (error) {
+      toast.error(error.message);
+    }
+  };
+
+  //function to send messages to a particular user
+  const sendMessage = async (userId, formData) => {
+    try {
+      const { data } = await axios.post(`messages/sendmsg/${userId}`, formData);
+      if (data.success) {
+        setMessage((previousMessage) => [
+          ...previousMessage,
+          data.data.message,
+        ]);
+      } else {
+        toast.error(data.message);
+      }
+    } catch (error) {
+      toast.error(error.message);
+    }
+  };
+
+  const subscribeToMessage = () => {
+    if (!socket) return;
+
+    socket.on("message", async (newMessage) => {
+      if (selectedUsers && newMessage.senderId == selectedUsers._id) {
+        newMessage.seen = true;
+        setMessage(
+          (previousMessage) => [...previousMessage, newMessage],
+          await axios.patch(`message/toggle/${newMessage._id}`),
+        );
+      } else {
+        setUnseenMessage((previousUnseenMessage) => ({
+          ...previousUnseenMessage,
+          [newMessage.senderId]: previousUnseenMessage[senderId]
+            ? previousUnseenMessage[senderId] + 1
+            : 1,
+        }));
+      }
+    });
+  };
+   const unsubscribeToMessage = ()=>{
+    if(socket) socket.off("message")
+   }
    
-    const getUsers=()=>{
-        try{
-            const {data} = await axios.get("messages/getsidebarusers")
-            if(data.success){
-                setUsers(data.data.filteredUsers)
-                setUnseenMessage(data.data.unseenMessages)
-            }
-        }  catch (error) {
-      toast.error(error.message);
-    } 
-    }
-
-    // function to get messages by a particular user
-    const getMessages =(userId)=>{
-        try{
-            const {data} = await axios.get(`messages/getmessage/${userId}`)
-            if(data.success){
-               setMessage(data.data.messages)
-            }
-        }  catch (error) {
-      toast.error(error.message);
-    } 
-    }
-    
-    //function to send messages to a particular user
-    const sendMessage = (userId,formData)=>{
-         try{
-            const {data} = await axios.post(`messages/sendmsg/${userId}`,formData)
-            if(data.success){
-               setMessage((previousMessage)=>[...previousMessage,data.data.message])
-            }
-            else{
-                toast.error(data.message);
-            }
-        }  catch (error) {
-      toast.error(error.message);
-    } 
-    }
+   useEffect(()=>{
+    subscribeToMessage()
+    return ()=>unsubscribeToMessage()
+   },[socket,selectedUsers])
 
 
-    
+  return <chatContext.Provider value={value}>{children}</chatContext.Provider>;
+};
 
-
-  return (
-    <chatContext.Provider value={value}>
-        {children}
-    </chatContext.Provider>
-  )
-}
-
-export default ChatContext
+export default ChatContext;
