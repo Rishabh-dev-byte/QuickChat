@@ -1,5 +1,7 @@
 import React from 'react'
 import assets, { imagesDummyData } from '../assets/assets'
+import { useAuthContext } from '../context/AuthContext'
+
 
 const RightSidebar = ({selectedUser}) => {
   return  selectedUser &&(

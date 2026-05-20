@@ -14,6 +14,7 @@ import ProfilePage from "./pages/ProfilePage.jsx";
 import { Navigate } from "react-router-dom";
 import { AuthContextProvider, useAuthContext } from "./context/AuthContext.jsx";
 import AuthLayout from "./components/AuthLayout.jsx";
+import { ChatContextProvider } from "./context/ChatContext.jsx";
 
 
 
@@ -54,7 +55,9 @@ const router = createBrowserRouter([
 createRoot(document.getElementById("root")).render(
   <StrictMode>
       <AuthContextProvider>
+      <ChatContextProvider>
       <RouterProvider router={router} />
+      </ChatContextProvider>
       </AuthContextProvider>
       
     

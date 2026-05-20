@@ -48,7 +48,7 @@ export const AuthContextProvider = ({ children }) => {
 
   const logout = async () => {
     try {
-      await axios.get("/users/logout");
+      await axios.post("/users/logout");
       localStorage.removeItem("token");
       setAuthUser(null);
       setToken(null);
@@ -111,7 +111,7 @@ export const AuthContextProvider = ({ children }) => {
   };
 
   return (
-    <AuthContext.Provider value={value }>{children}</AuthContext.Provider>
+    <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
   );
 };
 
