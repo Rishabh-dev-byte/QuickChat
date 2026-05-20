@@ -6,14 +6,14 @@ import { useEffect } from "react";
 
 export const chatContext = createContext();
 
-const [message, setMessage] = useState([]);
+
+export const ChatContextProvider = ({ children }) => {const [message, setMessage] = useState([]);
 const [users, setUsers] = useState([]);
 const [unseenmessage, setUnseenMessage] = useState({});
 const [selectedUsers, setSelectedUser] = useState(null);
 
 const { axios, socket } = useAuthContext();
 
-export const ChatContextProvider = ({ children }) => {
   const getUsers = async () => {
     try {
       const { data } = await axios.get("messages/getsidebarusers");
@@ -92,4 +92,3 @@ export const ChatContextProvider = ({ children }) => {
   return <chatContext.Provider value={value}>{children}</chatContext.Provider>;
 };
 
-export default ChatContext;

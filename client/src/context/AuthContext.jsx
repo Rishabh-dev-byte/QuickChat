@@ -23,7 +23,7 @@ export const AuthContextProvider = ({ children }) => {
         connectSocket(data.data);
       }
     } catch (error) {
-      toast.error(error.message);
+      console.log(error.message);
     }
   };
 
