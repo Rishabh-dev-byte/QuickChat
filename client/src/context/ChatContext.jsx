@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useContext } from "react";
 import { useState } from "react";
 import { createContext } from "react";
 import { useAuthContext } from "./AuthContext";
@@ -82,6 +82,7 @@ const { axios, socket } = useAuthContext();
    useEffect(()=>{
     subscribeToMessage()
     return ()=>unsubscribeToMessage()
+    
    },[socket,selectedUsers])
 
    const value={
@@ -90,5 +91,9 @@ const { axios, socket } = useAuthContext();
     setSelectedUser, setMessage
    }
   return <chatContext.Provider value={value}>{children}</chatContext.Provider>;
+
+ export  const useChatContext=()=>{
+    return useContext(chatContext)
+  }
 };
 

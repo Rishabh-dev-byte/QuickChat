@@ -1,11 +1,23 @@
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 import assets, { userDummyData } from '../assets/assets'
 import {useNavigate} from "react-router-dom"
 import { useAuthContext } from '../context/AuthContext';
+import {useChatContext} from '../context/ChatContext'
 
-const Sidebar = ({setSelectedUser,selectedUser}) => {
+const Sidebar = () => {
     const navigate = useNavigate();
-    const {logout} = useAuthContext()
+    const {logout,onlineUsers} = useAuthContext()
+
+    const{users,unseenmessage,selectedUsers,setSelectedUser,setUnseenMessage,getUsers} = useChatContext();
+
+    const [input,setInput] = useState(false)
+
+    const filteredUsers = input ? users.filter((user)=>{user.fullName.toLowerCase().includes(input.toLowerCase())}):users
+
+    useEffect(()=>{
+        getUsers()
+    },[onlineUsers])
+
 
    
   return (
@@ -30,19 +42,19 @@ const Sidebar = ({setSelectedUser,selectedUser}) => {
 
             <div className='flex gap-2 item-centre rounded-full bg-[#282142] h-full py-3 px-4 mt-5'>
                 <img src={assets.search_icon} alt='searchbar' className='w-3'/>
-                <input type='text' placeholder='Search by name...' className='bg-transparent text-white text-xs border-none outline-none flex-1'/>
+                <input onChange={(e)=>{setInput(e.target.value)}}type='text' placeholder='Search by name...' className='bg-transparent text-white text-xs border-none outline-none flex-1'/>
             </div>
 
         </div>
         <div className='flex flex-col'>
-            {userDummyData.map((user,index)=>(
+            {filteredUsers.map((user,index)=>(
                 <div onClick={()=>{setSelectedUser(user)}} key={index} className={`flex justify-start items-center gap-2 p-2 pl-4 relative rounded cursor-pointer max-sm:text-sm ${selectedUser?._id === user?._id && 'bg-[#282142]/50'}`}>
-                    <img src={user?.profilePic || assets?.avatar_icon} alt=''
+                    <img src={user?.avatar || assets?.avatar_icon} alt=''
                     className='w-[35px] aspect-[1/1] rounded-full'/>
                     <div className='flex flex-col leading-5'>
                         <p>{user?.fullName}</p>
                         {
-                            index < 3?
+                            onlineUsers.includes(user._id)?
                             <span className='text-green-400 text-xs'>Online</span>:
                             <span className='text-green-400 text-xs'>Offline</span>
 
