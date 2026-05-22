@@ -99,7 +99,7 @@ const options = {
       new ApiResponse(
         200,
         {
-          user: loggedInUser,
+          loggedInUser,
           refreshToken,
           accessToken,
         },

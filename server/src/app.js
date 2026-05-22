@@ -1,59 +1,71 @@
-import express from "express"
-import cors from "cors"
-import cookieParser from "cookie-parser"
-import http from "http"
-import {Server} from "socket.io"
+import express from "express";
+import cors from "cors";
+import cookieParser from "cookie-parser";
+import http from "http";
+import { Server } from "socket.io";
 
-const app = express()
-// express cannot handle special HTTP request
-// WebSockets need access to the HTTP server because they rely on a special “upgrade” request that only the HTTP server can handle.
- export const server = http.createServer(app) //It creates an HTTP server using Node.js and attaches your app to it
+const app = express();
 
-//initialize socket.io server
+// ✅ create HTTP server (IMPORTANT)
+export const server = http.createServer(app);
+
+// ✅ socket.io setup
 export const io = new Server(server, {
   cors: {
-    origin: "http://localhost:5173", // ✅ SAME as express
-    credentials: true
-  }
+    origin: "http://localhost:5173",
+    credentials: true,
+  },
 });
 
-// store online users 
-export const userSocketMap = {}
+// ✅ online users map
+export const userSocketMap = {};
 
+// ✅ SOCKET CONNECTION
 io.on("connection", (socket) => {
-   
-    const userId = socket.handshake.auth.userId;
+  console.log("🔥 HANDSHAKE:", socket.handshake.auth);
 
-    if (!userId) {
-    console.log("No userId, disconnecting");
-    socket.disconnect(); // ✅ properly close connection
+  const userId = socket.handshake.auth?.userId;
+
+  // ❌ don't kill immediately, just ignore
+  if (!userId) {
+    console.log("❌ No userId, ignoring connection");
     return;
-}
+  }
 
-    console.log("New socket connected:", socket.id);
+  console.log("✅ New socket connected:", socket.id, "User:", userId);
 
-    userSocketMap[userId] = socket.id;
+  // store user
+  userSocketMap[userId] = socket.id;
+
+  // send online users to all
+  io.emit("getOnlineUsers", Object.keys(userSocketMap));
+
+  // disconnect
+  socket.on("disconnect", () => {
+    console.log("❌ User disconnected:", userId);
+
+    delete userSocketMap[userId];
 
     io.emit("getOnlineUsers", Object.keys(userSocketMap));
-
-    socket.on("disconnect", () => {
-        console.log("user disconnected", userId);
-        delete userSocketMap[userId];
-        io.emit("getOnlineUsers", Object.keys(userSocketMap));
-    });
+  });
 });
 
-app.use(cors({
-  origin: "http://localhost:5173",
-  credentials: true,
-}));
+// ✅ middlewares
+app.use(
+  cors({
+    origin: "http://localhost:5173",
+    credentials: true,
+  })
+);
 
-app.use(express.json({limit:"4mb"})) //Parses incoming JSON request bodies Attaches the result to req.body
-app.use(cookieParser()) //It tells Express Before any route runs, parse cookies and attach them to req.cookies
+app.use(express.json({ limit: "4mb" }));
+app.use(cookieParser());
 
-import userRouter from "./routes/user.route.js"
-import messageRouter from "./routes/message.route.js"
-app.use("/api/v1/users",userRouter) //It tells your Express app For any request that starts with api/v1/users pass control to userRouter.
-app.use("/api/v1/messages",messageRouter)
+// ✅ routes
+import userRouter from "./routes/user.route.js";
+import messageRouter from "./routes/message.route.js";
 
-export default app
+app.use("/api/v1/users", userRouter);
+app.use("/api/v1/messages", messageRouter);
+
+// ✅ START SERVER (MOST IMPORTANT)

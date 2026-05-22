@@ -10,7 +10,7 @@ const Sidebar = () => {
 
     const{users,unseenmessage,selectedUsers,setSelectedUser,setUnseenMessage,getUsers} = useChatContext();
 
-    const [input,setInput] = useState(false)
+    const [input,setInput] = useState("")
 
    const filteredUsers = input
   ? users.filter((user) =>
@@ -19,8 +19,8 @@ const Sidebar = () => {
   : users;
 
     useEffect(()=>{
-        getUsers()
-    },[onlineUsers])
+       getUsers()
+    },[])
 
 
    
@@ -58,9 +58,13 @@ const Sidebar = () => {
                     <div className='flex flex-col leading-5'>
                         <p>{user?.fullName}</p>
                         {
-                            onlineUsers.includes(user._id.toString())?
-                            <span className='text-green-400 text-xs'>Online</span>:
-                            <span className='text-white-400 text-xs'>Offline</span>
+                            
+  onlineUsers.includes(String(user._id)) ? (
+    <span className='text-green-400 text-xs'>Online</span>
+  ) : (
+    <span className='text-gray-400 text-xs'>Offline</span>
+  )
+
 
                         }
 

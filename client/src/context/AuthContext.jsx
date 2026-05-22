@@ -3,7 +3,10 @@ import axios from "axios";
 import toast from "react-hot-toast";
 import io from "socket.io-client";
 
-const backendUrl = import.meta.env.VITE_BACKEND_URL;
+const backendUrl = import.meta.env.VITE_BACKEND_URL;   // axios base
+const socketUrl = import.meta.env.VITE_SOCKET_URL;     // socket.io
+
+if (!backendUrl) console.error("VITE_BACKEND_URL is not set!");
 
 axios.defaults.baseURL = backendUrl;
 
@@ -42,7 +45,7 @@ export const AuthContextProvider = ({ children }) => {
         axios.defaults.headers.common["Authorization"] =
           `Bearer ${accessToken}`;
 
-        setAuthUser(data.data.user);
+        setAuthUser(data.data.loggedInUser);
 
         toast.success(data.data.message);
       } else {
@@ -94,22 +97,23 @@ export const AuthContextProvider = ({ children }) => {
       axios.defaults.headers.common["Authorization"] = `Bearer ${storedToken}`;
     }
 
-  
+    checkAuth()
   }, []);
 
   //  SOCKET CONNECTION (ONLY AFTER AUTH)
  useEffect(() => {
-  if (!authUser || !authUser._id) return; // ✅ VERY IMPORTANT
+  if (!authUser || !authUser._id) return; // VERY IMPORTANT
 
-  const newSocket = io(backendUrl, {
-    auth: {
-      userId: authUser._id,
-    },
-    transports: ["websocket"],
-  });
-
+ const newSocket = io(socketUrl, {
+  auth: { userId: authUser._id },
+  transports: ["polling", "websocket"],
+});
   setSocket(newSocket);
 
+ newSocket.on("getOnlineUsers", (users) => {
+    setOnlineUsers(users);
+    console.log("ONLINE USERS:", users);
+});
   return () => newSocket.disconnect();
 }, [authUser]);
 

@@ -64,7 +64,8 @@ const { axios, socket } = useAuthContext();
         newMessage.seen = true;
         setMessage(
           (previousMessage) => [...previousMessage, newMessage],
-          await axios.patch(`message/toggle/${newMessage._id}`),
+          ),
+          await axios.patch(`messages/toggle/${newMessage._id}`
         );
       } else {
         setUnseenMessage((previousUnseenMessage) => ({
