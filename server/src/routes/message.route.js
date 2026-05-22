@@ -6,7 +6,7 @@ const router = Router();
 router.route("/getsidebarusers").get(verifyJWT,getUsersForSidebar)
 router.route("/getmessage/:selectedUser").get(verifyJWT,getMessages)
 router.route("/toggle/:userId").patch(toggleSeen)
-router.route("/sendmsg/:id").post(upload.single("media"),verifyJWT,sendMessage)
+router.route("/sendmsg/:id").post(upload.single("image"),verifyJWT,sendMessage)
 
 
 

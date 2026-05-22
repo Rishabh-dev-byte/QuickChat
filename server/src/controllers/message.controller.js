@@ -23,7 +23,7 @@ const getUsersForSidebar = asyncHandler(async(req,res)=>{
     }
     )
     await Promise.all(promise)
-    res.status(200).json(new ApiResponse(200,{filteredUsers,unseenMessages},"unseen messages found successfully"))
+   return res.status(200).json(new ApiResponse(200,{filteredUsers,unseenMessages},"unseen messages found successfully"))
 })
 
 const getMessages = asyncHandler(async(req,res)=>{

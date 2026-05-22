@@ -106,7 +106,7 @@ export const AuthContextProvider = ({ children }) => {
 
  const newSocket = io(socketUrl, {
   auth: { userId: authUser._id },
-  transports: ["polling", "websocket"],
+
 });
   setSocket(newSocket);
 

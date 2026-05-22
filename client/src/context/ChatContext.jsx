@@ -13,6 +13,7 @@ const [users, setUsers] = useState([]);
 const [unseenmessage, setUnseenMessage] = useState({});
 const [selectedUsers, setSelectedUser] = useState(null);
 
+
 const { axios, socket } = useAuthContext();
 
   const getUsers = async () => {
@@ -64,14 +65,14 @@ const { axios, socket } = useAuthContext();
         newMessage.seen = true;
         setMessage(
           (previousMessage) => [...previousMessage, newMessage],
-          ),
+          );
           await axios.patch(`messages/toggle/${newMessage._id}`
         );
       } else {
         setUnseenMessage((previousUnseenMessage) => ({
           ...previousUnseenMessage,
-          [newMessage.senderId]: previousUnseenMessage[senderId]
-            ? previousUnseenMessage[senderId] + 1
+          [newMessage.senderId]: previousUnseenMessage[newMessage.senderId]
+            ? previousUnseenMessage[newMessage.senderId] + 1
             : 1,
         }));
       }
