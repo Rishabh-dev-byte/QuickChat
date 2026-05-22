@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import assets from "../assets/assets";
 import { useAuthContext } from "../context/AuthContext";
+import { useNavigate } from "react-router-dom";
 
 const LoginPage = () => {
   const [currState, setCurrstate] = useState("sign-up");
@@ -10,20 +11,22 @@ const LoginPage = () => {
   const [password, setPassword] = useState("");
   const [isDataSubmitted, setisDataSubmitted] = useState(false);
   const { login } = useAuthContext();
+  const navigate = useNavigate()
 
-  const onHandleSubmit = (event) => {
+  const onHandleSubmit = async (event) => {
     event.preventDefault();
 
     if (currState === "sign-up" && !isDataSubmitted) {
       setisDataSubmitted(true);
       return;
     }
-    login(currState === "sign-up" ? "signup" : "login", {
+    await login(currState === "sign-up" ? "signup" : "login", {
       fullName,
       email,
       bio,
       password,
     });
+    navigate("/")
   };
   return (
     <div

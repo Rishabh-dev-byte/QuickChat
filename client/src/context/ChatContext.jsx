@@ -23,7 +23,7 @@ export const ChatContextProvider = ({ children }) => {
         setUnseenMessage(data.data.unseenMessages);
       }
     } catch (error) {
-      toast.error(error.message);
+      console.log(error)
     }
   };
 
