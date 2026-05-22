@@ -4,8 +4,8 @@ import { getMessages, getUsersForSidebar, sendMessage, toggleSeen } from "../con
 import { upload } from "../middlewares/multer.middleware.js"
 const router = Router();
 router.route("/getsidebarusers").get(verifyJWT,getUsersForSidebar)
-router.route("/getmessage/:selectedUser").get(verifyJWT,getMessages)
-router.route("/toggle/:userId").patch(toggleSeen)
+router.route("/getmessage/:id").get(verifyJWT,getMessages)
+router.route("/toggle/:messageId").patch(toggleSeen)
 router.route("/sendmsg/:id").post(upload.single("image"),verifyJWT,sendMessage)
 
 

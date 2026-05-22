@@ -29,6 +29,8 @@ const getUsersForSidebar = asyncHandler(async(req,res)=>{
 const getMessages = asyncHandler(async(req,res)=>{
     const {id:selectedUser} = req.params
     const userId = req.user._id
+     console.log("SELECTED USER:", selectedUser)  
+    console.log("LOGGED IN USER:", userId)        
 
     const messages =await Message.find({$or:[{senderId:selectedUser,receiverId:userId},{senderId:userId,receiverId:selectedUser}]})
     

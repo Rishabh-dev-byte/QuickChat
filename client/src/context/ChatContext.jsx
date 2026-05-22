@@ -5,7 +5,7 @@ import { useAuthContext } from "./AuthContext";
 import { useEffect } from "react";
 import toast from "react-hot-toast";
 
-export const chatContext = createContext();
+export const ChatContext = createContext();
 
 
 export const ChatContextProvider = ({ children }) => {const [message, setMessage] = useState([]);
@@ -30,24 +30,29 @@ const { axios, socket } = useAuthContext();
 
   // function to get messages by a particular user
   const getMessages = async (userId) => {
-    try {
-      const { data } = await axios.get(`messages/getmessage/${userId}`);
-      if (data.success) {
-        setMessage(data.data.messages);
-      }
-    } catch (error) {
-      toast.error(error.message);
+  console.log("GET MESSAGES CALLED:", userId)
+  try {
+    const { data } = await axios.get(`messages/getmessage/${userId}`)
+    console.log("MESSAGES RESPONSE:", data)
+    if (data.success) {
+      setMessage(data.data || [])
+      console.log("MESSAGES SET TO:", data.data)
     }
-  };
+  } catch (error) {
+    console.log("GET MESSAGES ERROR:", error.response?.data)
+    toast.error(error.message)
+  }
+}
 
   //function to send messages to a particular user
   const sendMessage = async (userId, formData) => {
     try {
       const { data } = await axios.post(`messages/sendmsg/${userId}`, formData);
+       console.log("SEND RESPONSE:", data)
       if (data.success) {
         setMessage((previousMessage) => [
           ...previousMessage,
-          data.data.message,
+          data.data,
         ]);
       } else {
         toast.error(data.message);
@@ -63,11 +68,8 @@ const { axios, socket } = useAuthContext();
     socket.on("message", async (newMessage) => {
       if (selectedUsers && newMessage.senderId == selectedUsers._id) {
         newMessage.seen = true;
-        setMessage(
-          (previousMessage) => [...previousMessage, newMessage],
-          );
-          await axios.patch(`messages/toggle/${newMessage._id}`
-        );
+        setMessage((previousMessage) => [...previousMessage, newMessage]);
+await axios.patch(`messages/toggle/${newMessage._id}`);
       } else {
         setUnseenMessage((previousUnseenMessage) => ({
           ...previousUnseenMessage,
@@ -87,15 +89,25 @@ const { axios, socket } = useAuthContext();
     return ()=>unsubscribeToMessage()
    },[socket,selectedUsers])
 
+   // ChatContext.jsx
+useEffect(() => {
+  console.log("SELECTED USER CHANGED:", selectedUsers)
+  if (selectedUsers) {
+    getMessages(selectedUsers._id)
+  } else {
+    setMessage([])
+  }
+}, [selectedUsers])
+
    const value={
     message,users,unseenmessage,selectedUsers,setUnseenMessage,getUsers,
     getMessages,sendMessage,subscribeToMessage,unsubscribeToMessage,
     setSelectedUser, setMessage
    }
-  return <chatContext.Provider value={value}>{children}</chatContext.Provider>;
+  return <ChatContext.Provider value={value}>{children}</ChatContext.Provider>;
 
 
 };
  export  const useChatContext=()=>{
-    return useContext(chatContext)
+    return useContext(ChatContext)
   }

@@ -1,47 +1,59 @@
-import React,{ useState } from "react";
+import React, { useState } from "react";
 import assets, { messagesDummyData } from "../assets/assets";
 import { formatMessageTime } from "../lib/utils";
 import { useAuthContext } from "../context/AuthContext";
 import { useChatContext } from "../context/ChatContext";
+import { useEffect } from "react";
 
 const ChatContainer = () => {
+  const [msgs, setMsg] = useState("");
+  const [img, setImg] = useState("");
 
-  const [msgs,setMsg] = useState("")
-  const [img,setImg] = useState("")
-
-  const handleMessage= async()=>{
-     if (!msg && !img) return
+  const handleMessage = async () => {
+    if (!msgs && !img) return;
+   if (!img) {
+    await sendMessage(selectedUsers._id, { text: msgs })
+  } else {
     const formData = new FormData()
-    
-    formData.append("text",msgs)
-    formData.append("image",img)
-
-    await sendMessage(selectedUser._id,formData)
-    setMsg("")
-    setImg("")
-
+    formData.append("text", msgs)
+    formData.append("image", img)
+    await sendMessage(selectedUsers._id, formData)
   }
+    setMsg("");
+    setImg("");
+  };
+ const { authUser, onlineUsers } = useAuthContext();
+  const { message, getMessages, sendMessage, selectedUsers, setSelectedUser } =
+    useChatContext();
+  
 
-  const {authUser,onlineUsers} = useAuthContext()
-const {message, getMessages, sendMessage, selectedUser, setSelectedUsers} = useChatContext()
+ 
 
-  return selectedUser ? (
+  return selectedUsers ? (
     <div className="h-full overflow-scroll relative backdrop-blur-lg">
       <div className="flex gap-3 py-4 mx-3 items-center">
-        <img src={selectedUser?.avatar || assets.profile_martin} alt="" className="w-8 rounded-full" />
+        <img
+          src={selectedUsers?.avatar || assets.profile_martin}
+          alt=""
+          className="w-8 rounded-full"
+        />
         <p className="text-amber-50 text-lg flex-1">
-          {selectedUser?.fullName}
-          <span className="w-2 h-2  bg-green-500 rounded-full"></span>
+          {selectedUsers?.fullName}
+          {onlineUsers.includes(selectedUsers._id) ? (
+            <span className="w-2 h-2  bg-green-500 rounded-full"></span>
+          ) : (
+            <span className="w-2 h-2  bg-white-500 rounded-full"></span>
+          )}
         </p>
         <img
           src={assets.arrow_icon}
           onClick={() => {
-            setSelectedUsers(null);
+            setSelectedUser(null);
           }}
           alt=""
           className="md:hidden max-w-7"
         />
-        
+
         <img
           src={assets.help_icon}
           alt=""
@@ -50,7 +62,7 @@ const {message, getMessages, sendMessage, selectedUser, setSelectedUsers} = useC
       </div>
       {/* ---chat area----*/}
       <div className="flex flex-col h-[calc(100%-120px)] overflow-y-scroll p-3 pb-6">
-        {message.map((msg, index) => (
+        {(message || []).map((msg, index) => (
           <div
             key={index}
             className={`flex items-end gap-2 justify-end ${msg.senderId !== authUser._id && "flex-row-reverse"}`}
@@ -63,7 +75,7 @@ const {message, getMessages, sendMessage, selectedUser, setSelectedUsers} = useC
               />
             ) : (
               <p
-                className={`p-2 max-w-[200px] md:text-sm font-light rounded-lg mb-8 break-all bg-violet-500/30 text-white ${msg.senderId === "680f50e4f10f3cd28382ecf9" ? "rounded-br-none" : "rounded-bl-none"}`}
+                className={`p-2 max-w-[200px] md:text-sm font-light rounded-lg mb-8 break-all bg-violet-500/30 text-white ${msg.senderId === authUser._id ? "rounded-br-none" : "rounded-bl-none"}`}
               >
                 {msg.text}
               </p>
@@ -73,7 +85,7 @@ const {message, getMessages, sendMessage, selectedUser, setSelectedUsers} = useC
                 src={
                   msg.senderId === authUser._id
                     ? authUser.avatar
-                    : selectedUser.avatar
+                    : selectedUsers.avatar
                 }
                 className="w-7 rounded-full"
               />
@@ -88,11 +100,25 @@ const {message, getMessages, sendMessage, selectedUser, setSelectedUsers} = useC
         <div className=" flex-1 flex bg-gray-100/12 px-2 align-centre rounded-full gap-2">
           <input
             type="text"
-onChange={(e)=>{setMsg(e.target.value)}}
+            onChange={(e) => {
+              setMsg(e.target.value);
+            }}
+            onKeyDown={(e) => {
+    if (e.key === "Enter") handleMessage()
+  }}
             placeholder="message"
             className="flex-1 text-sm p-3 border-none rounded-lg outline-none text-white placeholder-gray-400"
           />
-          <input onChange={(e)=>{setImg(e.target.files[0])}} type="file" id="image" accept="image/png, image/jpeg" hidden />
+          <input
+            onChange={(e) => {
+              setImg(e.target.files[0]);
+            }}
+            
+            type="file"
+            id="image"
+            accept="image/png, image/jpeg"
+            hidden
+          />
 
           <label htmlFor="image">
             <img
@@ -102,9 +128,13 @@ onChange={(e)=>{setMsg(e.target.value)}}
             />
           </label>
         </div>
-        <img onClick={()=>{
-              handleMessage()
-        }} src={assets.send_button} className="w-7 cursor pointer" />
+        <img
+          onClick={() => {
+            handleMessage();
+          }}
+          src={assets.send_button}
+          className="w-7 cursor pointer"
+        />
       </div>
     </div>
   ) : (
