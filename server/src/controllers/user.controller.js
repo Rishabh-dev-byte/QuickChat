@@ -88,7 +88,7 @@ const Login = asyncHandler(async (req, res) => {
 
 const options = {
   httpOnly: true,
-  secure: false,     //MUST be false in localhost
+  secure: true,     //MUST be false in localhost
   sameSite: "lax",   // important
 };
   return res
@@ -124,7 +124,7 @@ const logoutUser = asyncHandler(async(req,res)=>{
 
   const options = {
   httpOnly: true,
-  secure: false, // dev
+  secure: true, // dev
   
 };
 
