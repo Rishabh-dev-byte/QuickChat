@@ -6,7 +6,7 @@ import jwt from "jsonwebtoken"
 
 export const verifyJWT = asyncHandler(async (req, __, next) => {
   try {
-    const accessToken = req.cookies?.accessToken;
+    const accessToken = req.cookies?.accessToken || req.header("Authorization")?.replace("Bearer ", "");
 
     if (!accessToken) {
       throw new ApiError(401, "token not found");

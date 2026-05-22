@@ -12,7 +12,11 @@ const Sidebar = () => {
 
     const [input,setInput] = useState(false)
 
-    const filteredUsers = input ? users.filter((user)=>{user.fullName.toLowerCase().includes(input.toLowerCase())}):users
+   const filteredUsers = input
+  ? users.filter((user) =>
+      user.fullName.toLowerCase().includes(input.toLowerCase())
+    )
+  : users;
 
     useEffect(()=>{
         getUsers()
@@ -21,7 +25,7 @@ const Sidebar = () => {
 
    
   return (
-    <div className={`bg-[#8185B2]/10 h-full p-5 rounded-r-xl overflow-y-scroll text-white ${selectedUser ? "max-md:hidden" : ''}`}>
+    <div className={`bg-[#8185B2]/10 h-full p-5 rounded-r-xl overflow-y-scroll text-white ${selectedUsers ? "max-md:hidden" : ''}`}>
         <div className='pb-5'>
             <div className='flex justify-between items-center'>
                 <img src={assets.logo} alt='logo' className='max-w-40'></img>
@@ -48,21 +52,21 @@ const Sidebar = () => {
         </div>
         <div className='flex flex-col'>
             {filteredUsers.map((user,index)=>(
-                <div onClick={()=>{setSelectedUser(user)}} key={index} className={`flex justify-start items-center gap-2 p-2 pl-4 relative rounded cursor-pointer max-sm:text-sm ${selectedUser?._id === user?._id && 'bg-[#282142]/50'}`}>
+                <div onClick={()=>{setSelectedUser(user)}} key={index} className={`flex justify-start items-center gap-2 p-2 pl-4 relative rounded cursor-pointer max-sm:text-sm ${selectedUsers?._id === user?._id && 'bg-[#282142]/50'}`}>
                     <img src={user?.avatar || assets?.avatar_icon} alt=''
                     className='w-[35px] aspect-[1/1] rounded-full'/>
                     <div className='flex flex-col leading-5'>
                         <p>{user?.fullName}</p>
                         {
-                            onlineUsers.includes(user._id)?
+                            onlineUsers.includes(user._id.toString())?
                             <span className='text-green-400 text-xs'>Online</span>:
-                            <span className='text-green-400 text-xs'>Offline</span>
+                            <span className='text-white-400 text-xs'>Offline</span>
 
                         }
 
                     </div>
-                    {index > 2 && <p className='absolute top-4 right-3 text-xs h-5 w-5 flex justify-center items-center rounded-full bg-violet-500/50'>
-                    {index}</p>}
+                    {unseenmessage[user._id] > 0 && <p className='absolute top-4 right-3 text-xs h-5 w-5 flex justify-center items-center rounded-full bg-violet-500/50'>
+                    {unseenmessage[user._id]}</p>}
                 </div>
 
             ))}

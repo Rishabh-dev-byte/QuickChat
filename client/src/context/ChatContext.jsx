@@ -3,6 +3,7 @@ import { useState } from "react";
 import { createContext } from "react";
 import { useAuthContext } from "./AuthContext";
 import { useEffect } from "react";
+import toast from "react-hot-toast";
 
 export const chatContext = createContext();
 
@@ -82,7 +83,6 @@ const { axios, socket } = useAuthContext();
    useEffect(()=>{
     subscribeToMessage()
     return ()=>unsubscribeToMessage()
-    
    },[socket,selectedUsers])
 
    const value={
@@ -92,8 +92,8 @@ const { axios, socket } = useAuthContext();
    }
   return <chatContext.Provider value={value}>{children}</chatContext.Provider>;
 
+
+};
  export  const useChatContext=()=>{
     return useContext(chatContext)
   }
-};
-

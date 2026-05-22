@@ -4,6 +4,7 @@ import ApiResponse from "../utils/ApiResponse.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { uploadOnCloudinary } from "../utils/Cloudinary.js";
 import {io,userSocketMap} from "../app.js"
+import { User } from "../models/user.model.js";
 
 
 const getUsersForSidebar = asyncHandler(async(req,res)=>{

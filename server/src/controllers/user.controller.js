@@ -86,17 +86,18 @@ const Login = asyncHandler(async (req, res) => {
     "-password -refreshToken",
   );
 
-  const options = {
-    httpOnly: true,
-    secure: true,
-  };
+const options = {
+  httpOnly: true,
+  secure: false,     //MUST be false in localhost
+  sameSite: "lax",   // important
+};
   return res
     .status(200)
     .cookie("accessToken", accessToken, options)
     .cookie("refreshToken", refreshToken, options)
     .json(
       new ApiResponse(
-        400,
+        200,
         {
           user: loggedInUser,
           refreshToken,
@@ -121,10 +122,11 @@ const logoutUser = asyncHandler(async(req,res)=>{
 
     )
 
-    const options={
-        httpOnly:true,
-        secure:true
-    }
+  const options = {
+  httpOnly: true,
+  secure: false, // dev
+  
+};
 
      return res 
     .status(200)

@@ -4,39 +4,46 @@ import toast from "react-hot-toast";
 import io from "socket.io-client";
 
 const backendUrl = import.meta.env.VITE_BACKEND_URL;
+
 axios.defaults.baseURL = backendUrl;
-axios.defaults.withCredentials = true;
+
 export const AuthContext = createContext();
 
 export const AuthContextProvider = ({ children }) => {
-  const [token, setToken] = useState(localStorage.getItem("token"));
   const [authUser, setAuthUser] = useState(null);
   const [onlineUsers, setOnlineUsers] = useState([]);
   const [socket, setSocket] = useState(null);
- 
 
+  //CHECK AUTH (runs on app load)
   const checkAuth = async () => {
     try {
       const { data } = await axios.get("/users/getuser");
+
       if (data.success) {
         setAuthUser(data.data);
-        connectSocket(data.data);
       }
     } catch (error) {
-      console.log(error.message);
+      console.log("Auth check failed:", error.message);
     }
   };
 
+  // LOGIN
   const login = async (state, credentials) => {
-    
     try {
       const { data } = await axios.post(`/users/${state}`, credentials);
+
       if (data.success) {
-        setAuthUser(data.data);
-        connectSocket(data.data);
-        axios.defaults.headers.common["token"] = data.data.accessToken;
-        setToken(data.data.accessToken);
-        localStorage.setItem("token", data.data.accessToken);
+        const accessToken = data.data.accessToken;
+
+        // store token
+        localStorage.setItem("token", accessToken);
+
+        // attach token globally
+        axios.defaults.headers.common["Authorization"] =
+          `Bearer ${accessToken}`;
+
+        setAuthUser(data.data.user);
+
         toast.success(data.data.message);
       } else {
         toast.error(data.data.message);
@@ -46,73 +53,77 @@ export const AuthContextProvider = ({ children }) => {
     }
   };
 
+  //  LOGOUT
   const logout = async () => {
     try {
       await axios.post("/users/logout");
+
       localStorage.removeItem("token");
+      delete axios.defaults.headers.common["Authorization"];
+
       setAuthUser(null);
-      setToken(null);
       setOnlineUsers([]);
-      axios.defaults.headers.common["token"] = null;
-      toast.success("logged out successfully");
-      socket.disconnect();
+
+      if (socket) socket.disconnect();
+
+      toast.success("Logged out successfully");
     } catch (error) {
       toast.error(error.message);
     }
   };
 
-  const updateprofile = async(formData)=>{
+  //  UPDATE PROFILE
+  const updateprofile = async (formData) => {
     try {
-        const {data} = await axios.patch("/users/updateprofile",formData)
-        if(data.success){
-            setAuthUser(data.data)
-            toast.success("profile update successful")
-        }
+      const { data } = await axios.patch("/users/updateprofile", formData);
 
+      if (data.success) {
+        setAuthUser(data.data);
+        toast.success("Profile updated");
+      }
     } catch (error) {
-        toast.error(error.message)
+      toast.error(error.message);
     }
-
- 
-  }
-
-  // connect socket function to handle socket function and update online users
-  const connectSocket = (userData) => {
-    if (!userData) return;
-    //Create a new socket connection
-    const newSocket = io(backendUrl, {
-      query: {
-        userId: userData._id,
-      },
-    });
-    newSocket.connect();
-    setSocket(newSocket);
-
-    newSocket.on("getOnlineUsers", (userIds) => {
-      setOnlineUsers(userIds);
-    });
   };
 
+  //  SET TOKEN + CHECK AUTH ON LOAD
   useEffect(() => {
-    if (token) {
-      axios.defaults.headers.common["token"] = token; // Every request you send using Axios will automatically include token: your_token_value
+    const storedToken = localStorage.getItem("token");
+
+    if (storedToken) {
+      axios.defaults.headers.common["Authorization"] = `Bearer ${storedToken}`;
     }
-    checkAuth();
+
+  
   }, []);
 
-   const value = {
+  //  SOCKET CONNECTION (ONLY AFTER AUTH)
+ useEffect(() => {
+  if (!authUser || !authUser._id) return; // ✅ VERY IMPORTANT
+
+  const newSocket = io(backendUrl, {
+    auth: {
+      userId: authUser._id,
+    },
+    transports: ["websocket"],
+  });
+
+  setSocket(newSocket);
+
+  return () => newSocket.disconnect();
+}, [authUser]);
+
+  const value = {
     axios,
     authUser,
     onlineUsers,
     socket,
     login,
     logout,
-    updateprofile
+    updateprofile,
   };
 
-  return (
-    <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
-  );
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };
 
 export const useAuthContext = () => {
