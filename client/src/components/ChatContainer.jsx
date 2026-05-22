@@ -11,23 +11,20 @@ const ChatContainer = () => {
 
   const handleMessage = async () => {
     if (!msgs && !img) return;
-   if (!img) {
-    await sendMessage(selectedUsers._id, { text: msgs })
-  } else {
-    const formData = new FormData()
-    formData.append("text", msgs)
-    formData.append("image", img)
-    await sendMessage(selectedUsers._id, formData)
-  }
+    if (!img) {
+      await sendMessage(selectedUsers._id, { text: msgs });
+    } else {
+      const formData = new FormData();
+      formData.append("text", msgs);
+      formData.append("image", img);
+      await sendMessage(selectedUsers._id, formData);
+    }
     setMsg("");
     setImg("");
   };
- const { authUser, onlineUsers } = useAuthContext();
+  const { authUser, onlineUsers } = useAuthContext();
   const { message, getMessages, sendMessage, selectedUsers, setSelectedUser } =
     useChatContext();
-  
-
- 
 
   return selectedUsers ? (
     <div className="h-full overflow-scroll relative backdrop-blur-lg">
@@ -104,8 +101,8 @@ const ChatContainer = () => {
               setMsg(e.target.value);
             }}
             onKeyDown={(e) => {
-    if (e.key === "Enter") handleMessage()
-  }}
+              if (e.key === "Enter") handleMessage();
+            }}
             placeholder="message"
             className="flex-1 text-sm p-3 border-none rounded-lg outline-none text-white placeholder-gray-400"
           />
@@ -113,7 +110,6 @@ const ChatContainer = () => {
             onChange={(e) => {
               setImg(e.target.files[0]);
             }}
-            
             type="file"
             id="image"
             accept="image/png, image/jpeg"
