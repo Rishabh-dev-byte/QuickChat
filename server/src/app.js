@@ -22,7 +22,7 @@ export const server = http.createServer(app);
 //socket.io setup
 export const io = new Server(server, {
   cors: {
-    origin: "http://localhost:5173",
+    origin: process.env.FRONTEND_URL,
     credentials: true,
   },
 });
@@ -63,7 +63,7 @@ io.on("connection", (socket) => {
 //middlewares
 app.use(
   cors({
-    origin: "http://localhost:5173",
+    origin:process.env.FRONTEND_URL,
     credentials: true,
   })
 );
