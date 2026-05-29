@@ -3,6 +3,7 @@ import ApiError from "../utils/ApiError.js";
 import ApiResponse from "../utils/ApiResponse.js";
 import { User } from "../models/user.model.js";
 import { uploadOnCloudinary } from "../utils/Cloudinary.js";
+import jwt from "jsonwebtoken"
 
 const generateAccessTokenAndRefreshToken = async (userId) => {
   try {
@@ -124,7 +125,7 @@ const logoutUser = asyncHandler(async(req,res)=>{
 
   const options = {
   httpOnly: true,
-  secure: true, // dev
+  secure: true, 
   
 };
 
@@ -207,6 +208,41 @@ const updateProfile = asyncHandler(async(req,res)=>{
    }
 
    return res.status(200).json(new ApiResponse(200,updatedProfile,"user updated successfully"))
+})
+
+const refershAccessToken = asyncHandler(async(req,res)=>{
+   const incomingRefreshToken = req.cookies?.refreshToken
+
+   if(!incomingRefreshToken){
+    throw new ApiError(401,"refereshToken is missing")
+   }
+
+   const decodedToken = jwt.verify(incomingRefreshToken,process.env.REFRESH_TOKEN_SECRET)
+
+   const user = await User.findById(decodedToken._id)
+
+   if(!user){
+    throw new ApiError(401,"user with the decodedToken missing")
+   }
+
+    if(incomingRefreshToken !== user?.refreshToken){
+    throw new ApiError(401, "refresh token is expired or already used")
+   }
+
+   const {refreshToken,accessToken} = await generateAccessTokenAndRefreshToken(user._id)
+
+    const options = {
+     httpOnly: true,
+     secure: true, 
+     sameSite:"lax"
+      }
+    
+    return res
+    .status(200)
+    .cookie(accessToken,accessToken,options)
+    .cookie(refreshToken,refreshToken,options)
+    .json(new ApiResponse(200, { accessToken, refreshToken }, "tokens refreshed"))
+    
 })
 
 
