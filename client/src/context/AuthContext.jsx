@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useState } from "react";
 import axios from "axios";
 import toast from "react-hot-toast";
 import io from "socket.io-client";
-axios.defaults.withCredentials = true
+axios.defaults.withCredentials = true // frontend must say: "I want to send cookies"
 
 const backendUrl = import.meta.env.VITE_BACKEND_URL;   // axios base
 const socketUrl = import.meta.env.VITE_SOCKET_URL;     // socket.io
