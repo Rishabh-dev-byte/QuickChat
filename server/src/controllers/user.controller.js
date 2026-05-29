@@ -90,7 +90,7 @@ const Login = asyncHandler(async (req, res) => {
 const options = {
   httpOnly: true,
   secure: true,     //MUST be false in localhost
-  sameSite: "lax",   // important
+  sameSite: "none",   // important
 };
   return res
     .status(200)
@@ -234,7 +234,7 @@ const refreshAccessToken = asyncHandler(async(req,res)=>{
     const options = {
      httpOnly: true,
      secure: true, 
-     sameSite:"lax"
+     sameSite:"none"
       }
     
     return res
