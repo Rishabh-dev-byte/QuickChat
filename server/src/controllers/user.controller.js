@@ -210,7 +210,7 @@ const updateProfile = asyncHandler(async(req,res)=>{
    return res.status(200).json(new ApiResponse(200,updatedProfile,"user updated successfully"))
 })
 
-const refershAccessToken = asyncHandler(async(req,res)=>{
+const refreshAccessToken = asyncHandler(async(req,res)=>{
    const incomingRefreshToken = req.cookies?.refreshToken
 
    if(!incomingRefreshToken){
@@ -246,4 +246,4 @@ const refershAccessToken = asyncHandler(async(req,res)=>{
 })
 
 
-export { signUp, Login ,logoutUser,getCurrentUser,changePassword,updateProfile};
+export { signUp, Login ,logoutUser,getCurrentUser,changePassword,updateProfile,refreshAccessToken};

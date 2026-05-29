@@ -16,6 +16,47 @@ export const AuthContextProvider = ({ children }) => {
   const [authUser, setAuthUser] = useState(null);
   const [onlineUsers, setOnlineUsers] = useState([]);
   const [socket, setSocket] = useState(null);
+  
+
+
+    useEffect(() => {
+    const interceptor = axios.interceptors.response.use(
+      (response) => response,
+
+      async (error) => {
+        const originalRequest = error.config;
+
+        if (
+          error.response?.status === 401 &&
+          error.response?.data?.message === "ACCESS_TOKEN_EXPIRED" &&
+          !originalRequest._retry
+        ) {
+          originalRequest._retry = true;
+
+          try {
+            // refresh token cookie is sent automatically
+            await axios.post("/users/refresh");
+
+            // retry original request — new access token cookie is set
+            return axios(originalRequest);
+          } catch (refreshError) {
+            // refresh token expired — force logout
+            setAuthUser(null);
+            setOnlineUsers([]);
+            if (socket) socket.disconnect();
+            toast.error("Session expired, please log in again");
+            return Promise.reject(refreshError);
+          }
+        }
+
+        return Promise.reject(error);
+      }
+    );
+
+    return () => axios.interceptors.response.eject(interceptor);
+  }, []);
+
+
 
   //CHECK AUTH (runs on app load)
   const checkAuth = async () => {
@@ -37,14 +78,8 @@ export const AuthContextProvider = ({ children }) => {
 
       if (data.success) {
         const accessToken = data.data.accessToken;
-
-        // store token
-        localStorage.setItem("token", accessToken);
-
-        // attach token globally
-        axios.defaults.headers.common["Authorization"] =
-          `Bearer ${accessToken}`;
-
+        
+        
         setAuthUser(data.data.loggedInUser);
 
         toast.success(data.data.message);
@@ -60,15 +95,10 @@ export const AuthContextProvider = ({ children }) => {
   const logout = async () => {
     try {
       await axios.post("/users/logout");
-
-      localStorage.removeItem("token");
-      delete axios.defaults.headers.common["Authorization"];
-
       setAuthUser(null);
       setOnlineUsers([]);
 
       if (socket) socket.disconnect();
-
       toast.success("Logged out successfully");
     } catch (error) {
       toast.error(error.message);
@@ -89,14 +119,8 @@ export const AuthContextProvider = ({ children }) => {
     }
   };
 
-  //  SET TOKEN + CHECK AUTH ON LOAD
+  //CHECK AUTH ON LOAD
   useEffect(() => {
-    const storedToken = localStorage.getItem("token");
-
-    if (storedToken) {
-      axios.defaults.headers.common["Authorization"] = `Bearer ${storedToken}`;
-    }
-
     checkAuth()
   }, []);
 
@@ -105,7 +129,7 @@ export const AuthContextProvider = ({ children }) => {
   if (!authUser || !authUser._id) return; // VERY IMPORTANT
 
  const newSocket = io(socketUrl, {
-  auth: { userId: authUser._id },
+   withCredentials: true
 
 });
   setSocket(newSocket);
