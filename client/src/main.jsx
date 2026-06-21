@@ -10,7 +10,8 @@ import HomePage from "./pages/HomePage.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
 import ProfilePage from "./pages/ProfilePage.jsx";
 
-
+import ForgotPasswordPage from "./pages/ForgotPasswordPage.jsx"
+import ResetPasswordPage from "./pages/ResetPasswordPage.jsx"
 import { Navigate } from "react-router-dom";
 import { AuthContextProvider, useAuthContext } from "./context/AuthContext.jsx";
 import AuthLayout from "./components/AuthLayout.jsx";
