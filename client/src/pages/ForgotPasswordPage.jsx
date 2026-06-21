@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom"
 import toast from "react-hot-toast"
 import assets from "../assets/assets"
 
-
+import axios from "axios"
 const ForgotPasswordPage=() =>{
 const[sent,setSent]=useState(false);
 const[loading,setLoading]=useState(false)
