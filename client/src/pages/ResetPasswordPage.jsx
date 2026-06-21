@@ -23,7 +23,7 @@ const ResetPasswordPage = () => {
     setLoading(true)
 
     try {
-      const { data } = await axios.post(`/api/v1/auth/reset-password/${token}`, { newPassword })
+      const { data } = await axios.post(`/auth/reset-password/${token}`, { newPassword })
 
       if (data.success) {
         setDone(true)

@@ -16,7 +16,7 @@ const handleSubmit =async(e)=>{
     setLoading(true)
 
      try {
-        const {data} = await axios.post("/api/v1/auth/forgot-password",{ email })
+        const {data} = await axios.post("/auth/forgot-password", { email })
         if(data.success){
             setSent(true)
             toast.success("Reset link sent!")
