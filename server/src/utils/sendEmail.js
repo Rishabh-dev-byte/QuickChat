@@ -1,7 +1,10 @@
 import nodemailer from "nodemailer"
 
 const transporter = nodemailer.createTransport({
-  service: "gmail",
+  host: "smtp.gmail.com",  // use explicit host instead of service:"gmail"
+  port: 587,
+  secure: false,           // true for 465, false for 587
+  family: 4,               // ← forces IPv4
   auth: {
     user: process.env.GMAIL_USER,
     pass: process.env.GMAIL_APP_PASSWORD,
