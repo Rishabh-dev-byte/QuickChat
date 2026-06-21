@@ -48,6 +48,22 @@ const router = createBrowserRouter([
         </AuthLayout>
         )
       },
+    {
+  path: "/forgot-password",
+  element: (
+    <AuthLayout authentication={false}>
+      <ForgotPasswordPage />
+    </AuthLayout>
+  )
+},
+{
+  path: "/reset-password/:token",
+  element: (
+    <AuthLayout authentication={false}>
+      <ResetPasswordPage />
+    </AuthLayout>
+  )
+},
     ],
   },
 ]);
