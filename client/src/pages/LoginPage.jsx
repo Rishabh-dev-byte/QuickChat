@@ -87,6 +87,14 @@ const LoginPage = () => {
               required
               className="p-2 border border-gray-500 rounded-md focus:outline-none"
             />
+              {currState === "login" && (
+              <p
+                onClick={() => navigate("/forgot-password")}
+                className="text-sm text-violet-500 cursor-pointer text-right -mt-4"
+              >
+                Forgot password?
+              </p>
+            )}
           </>
         )}
         {currState === "sign-up" && isDataSubmitted && (

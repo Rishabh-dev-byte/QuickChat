@@ -71,14 +71,12 @@ export const resetPassword = asyncHandler(async (req, res) => {
   }
 
   // same pattern as your changePassword
-  const isPasswordCorrect = user.isPasswordCorrect(oldpassword)
+  user.password = newPassword
+  await user.save({ validateBeforeSave: false })
 
-      if(!isPasswordCorrect){
-        throw new ApiError(400,"invalid old password")
-      }
+  await ResetToken.deleteMany({ userId: user._id })
 
-      user.password = newpassword
-      await user.save({validateBeforeSave:false})
-
-      return res.status(200).json(new ApiResponse(200,"","password updated successfully"))
+  return res
+    .status(200)
+    .json(new ApiResponse(200, {}, "password reset successfully"))
 })

@@ -76,6 +76,9 @@ app.use(cookieParser());
 // ✅ routes
 import userRouter from "./routes/user.route.js";
 import messageRouter from "./routes/message.route.js";
+import resetRouter from "./routes/reset.route.js"
+
+app.use("/api/v1/auth", resetRouter)
 
 app.use("/api/v1/users", userRouter);
 app.use("/api/v1/messages", messageRouter);
