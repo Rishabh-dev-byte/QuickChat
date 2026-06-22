@@ -1,19 +1,10 @@
-import nodemailer from "nodemailer"
+import { Resend } from "resend"
 
-const transporter = nodemailer.createTransport({
-  host: "smtp.gmail.com",  // use explicit host instead of service:"gmail"
-  port: 587,
-  secure: false,           // true for 465, false for 587
-  family: 4,               // ← forces IPv4
-  auth: {
-    user: process.env.GMAIL_USER,
-    pass: process.env.GMAIL_APP_PASSWORD,
-  },
-})
+const resend = new Resend(process.env.RESEND_API_KEY)
 
 export const sendPasswordResetEmail = async (email, resetUrl) => {
-  const mailOptions = {
-    from: `"QuickChat" <${process.env.GMAIL_USER}>`,
+  await resend.emails.send({
+    from: "QuickChat <onboarding@resend.dev>", // use this until you verify a domain
     to: email,
     subject: "Reset your QuickChat password",
     html: `
@@ -29,7 +20,5 @@ export const sendPasswordResetEmail = async (email, resetUrl) => {
         <p style="color: #666; font-size: 14px;">If you didn't request this, ignore this email.</p>
       </div>
     `,
-  }
-
-  await transporter.sendMail(mailOptions)
+  })
 }
