@@ -70,7 +70,7 @@ const router = createBrowserRouter([
 ]);
 
 createRoot(document.getElementById("root")).render(
-  
+  <StrictMode>
       <AuthContextProvider>
       <ChatContextProvider>
       <RouterProvider router={router} />
@@ -78,5 +78,5 @@ createRoot(document.getElementById("root")).render(
       </AuthContextProvider>
       
     
-  
+  </StrictMode>,
 );

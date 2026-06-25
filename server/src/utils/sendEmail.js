@@ -1,10 +1,9 @@
-import { Resend } from "resend"
-
-const resend = new Resend(process.env.RESEND_API_KEY)
-
 export const sendPasswordResetEmail = async (email, resetUrl) => {
+  const { Resend } = await import("resend") // import inside function
+  const resend = new Resend(process.env.RESEND_API_KEY) // created after dotenv runs
+
   await resend.emails.send({
-    from: "QuickChat <onboarding@resend.dev>", // use this until you verify a domain
+    from: "QuickChat <onboarding@resend.dev>",
     to: email,
     subject: "Reset your QuickChat password",
     html: `
