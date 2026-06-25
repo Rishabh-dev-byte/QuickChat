@@ -82,7 +82,7 @@ export const AuthContextProvider = ({ children }) => {
         
         
         
-        setAuthUser(data.data.loggedInUser);
+        await checkAuth();
 
         toast.success(data.data.message);
       } else {
@@ -113,7 +113,7 @@ export const AuthContextProvider = ({ children }) => {
       const { data } = await axios.patch("/users/updateprofile", formData);
 
       if (data.success) {
-        setAuthUser(data.data);
+          await checkAuth();
         toast.success("Profile updated");
       }
     } catch (error) {
