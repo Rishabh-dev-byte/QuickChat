@@ -78,7 +78,7 @@ export const AuthContextProvider = ({ children }) => {
       const { data } = await axios.post(`/users/${state}`, credentials);
 
       if (data.success) {
-        const accessToken = data.data.accessToken;
+        
         
         
         setAuthUser(data.data.loggedInUser);
@@ -128,7 +128,7 @@ export const AuthContextProvider = ({ children }) => {
   //  SOCKET CONNECTION (ONLY AFTER AUTH)
  useEffect(() => {
   if (!authUser || !authUser._id) return; // VERY IMPORTANT
-
+  if (socket?.connected) return
  const newSocket = io(socketUrl, {
    withCredentials: true
 
