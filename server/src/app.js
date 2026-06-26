@@ -85,8 +85,9 @@ app.use("/api/v1/auth", resetRouter)
 
 app.use("/api/v1/users", userRouter);
 app.use("/api/v1/messages", messageRouter);
-
-// ✅ START SERVER (MOST IMPORTANT)
+app.get("/health", (req, res) => {
+  res.status(200).json({ status: "ok" })
+})
 
 connectDB()
   .then(() => {
