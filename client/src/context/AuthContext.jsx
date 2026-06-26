@@ -128,30 +128,12 @@ export const AuthContextProvider = ({ children }) => {
 
   //  SOCKET CONNECTION (ONLY AFTER AUTH)
  useEffect(() => {
-  if (!authUser?._id) {
-    // if user logs out, disconnect socket
-    if (socketRef.current) {
-      socketRef.current.disconnect()
-      socketRef.current = null
-      setSocket(null)
-    }
-    return
-  }
-
-  // if socket already exists and connected, don't create new one
-  if (socketRef.current?.connected) return
-
-  // disconnect old socket if exists but not connected
-  if (socketRef.current) {
-    socketRef.current.disconnect()
-    socketRef.current = null
-  }
+  if (!authUser?._id) return
 
   const newSocket = io(socketUrl, {
     withCredentials: true
   })
 
-  socketRef.current = newSocket
   setSocket(newSocket)
 
   newSocket.on("getOnlineUsers", (users) => {
@@ -167,11 +149,9 @@ export const AuthContextProvider = ({ children }) => {
     console.log("Socket error:", err.message)
   })
 
-  return () => {
-    newSocket.disconnect()
-    socketRef.current = null
-  }
-}, [authUser?._id]) // ← change dependency to authUser?._id not authUser
+  return () => newSocket.disconnect()
+
+}, [authUser?._id])// ← change dependency to authUser?._id not authUser
   const value = {
     axios,
     authUser,
