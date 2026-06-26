@@ -17,7 +17,7 @@ export const AuthContextProvider = ({ children }) => {
   const [authUser, setAuthUser] = useState(null);
   const [onlineUsers, setOnlineUsers] = useState([]);
   const [socket, setSocket] = useState(null);
-  const [userId, setUserId] = useState(null)
+  const [userId, setUserId] = useState(localStorage.getItem("userId") || null)
   
 
 
@@ -67,6 +67,7 @@ export const AuthContextProvider = ({ children }) => {
     if (data.success) {
       setAuthUser(data.data)
       setUserId(data.data._id) // ← sirf _id store kar
+      localStorage.setItem("userId", data.data._id)
     }
   } catch (error) {
     console.log("Auth check failed:", error.message);
