@@ -61,17 +61,20 @@ export const AuthContextProvider = ({ children }) => {
 
 
   //CHECK AUTH (runs on app load)
-  const checkAuth = async () => {
-    try {
-      const { data } = await axios.get("/users/getuser");
-
-      if (data.success) {
-        setAuthUser(data.data);
-      }
-    } catch (error) {
-      console.log("Auth check failed:", error.message);
+ const checkAuth = async () => {
+  try {
+    const { data } = await axios.get("/users/getuser");
+    if (data.success) {
+      setAuthUser(prev => {
+        // only update if _id changed or was null
+        if (prev?._id === data.data._id) return prev
+        return data.data
+      })
     }
-  };
+  } catch (error) {
+    console.log("Auth check failed:", error.message);
+  }
+};
 
   // LOGIN
   const login = async (state, credentials) => {
