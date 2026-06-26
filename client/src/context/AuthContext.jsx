@@ -116,7 +116,26 @@ export const AuthContextProvider = ({ children }) => {
     });
 
   
-  }, [userId]);
+  }, [userId]);useEffect(() => {
+  if (!userId) {
+    if (socket) {
+      socket.disconnect()
+      setSocket(null)
+    }
+    return;
+  }
+
+  // agar socket already connected hai toh mat banao
+  if (socket?.connected) return;
+
+  const newSocket = io(socketUrl, { withCredentials: true });
+  setSocket(newSocket);
+
+  newSocket.on("getOnlineUsers", (users) => {
+    setOnlineUsers(users);
+  });
+
+}, [userId]);
 
   const value = {
     axios,
