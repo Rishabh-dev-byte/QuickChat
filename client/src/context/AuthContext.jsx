@@ -16,6 +16,7 @@ export const AuthContextProvider = ({ children }) => {
   const [authUser, setAuthUser] = useState(null);
   const [onlineUsers, setOnlineUsers] = useState([]);
   const [socket, setSocket] = useState(null);
+  const [userId, setUserId] = useState(null);
 
   useEffect(() => {
     const interceptor = axios.interceptors.response.use(
@@ -33,6 +34,7 @@ export const AuthContextProvider = ({ children }) => {
             return axios(originalRequest);
           } catch (refreshError) {
             setAuthUser(null);
+            setUserId(null);
             setOnlineUsers([]);
             if (socket) socket.disconnect();
             toast.error("Session expired, please log in again");
@@ -50,6 +52,7 @@ export const AuthContextProvider = ({ children }) => {
       const { data } = await axios.get("/users/getuser");
       if (data.success) {
         setAuthUser(data.data);
+        setUserId(data.data._id);
       }
     } catch (error) {
       console.log("Auth check failed:", error.message);
@@ -74,6 +77,7 @@ export const AuthContextProvider = ({ children }) => {
     try {
       await axios.post("/users/logout");
       setAuthUser(null);
+      setUserId(null);
       setOnlineUsers([]);
       if (socket) {
         socket.disconnect();
@@ -102,19 +106,17 @@ export const AuthContextProvider = ({ children }) => {
   }, []);
 
   useEffect(() => {
-    if (!authUser?._id) return;
+    if (!userId) return;
 
     const newSocket = io(socketUrl, { withCredentials: true });
     setSocket(newSocket);
 
-  newSocket.on("getOnlineUsers", (users) => {
-  console.log("ONLINE USERS:", users) // ← ye already hai na?
-  setOnlineUsers(users);
-});
-    
+    newSocket.on("getOnlineUsers", (users) => {
+      setOnlineUsers(users);
+    });
 
-    return () => newSocket.disconnect();
-  }, [authUser?._id]);
+  
+  }, [userId]);
 
   const value = {
     axios,
