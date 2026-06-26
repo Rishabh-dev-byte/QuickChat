@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, useRef } from "react";
+import { createContext, useContext, useEffect, useState,} from "react";
 import axios from "axios";
 import toast from "react-hot-toast";
 import io from "socket.io-client";
@@ -17,7 +17,7 @@ export const AuthContextProvider = ({ children }) => {
   const [authUser, setAuthUser] = useState(null);
   const [onlineUsers, setOnlineUsers] = useState([]);
   const [socket, setSocket] = useState(null);
-  const socketRef = useRef(null) 
+  const [userId, setUserId] = useState(null)
   
 
 
@@ -65,16 +65,14 @@ export const AuthContextProvider = ({ children }) => {
   try {
     const { data } = await axios.get("/users/getuser");
     if (data.success) {
-      setAuthUser(prev => {
-        // only update if _id changed or was null
-        if (prev?._id === data.data._id) return prev
-        return data.data
-      })
+      setAuthUser(data.data)
+      setUserId(data.data._id) // ← sirf _id store kar
     }
   } catch (error) {
     console.log("Auth check failed:", error.message);
   }
 };
+
 
   // LOGIN
   const login = async (state, credentials) => {
@@ -87,9 +85,9 @@ export const AuthContextProvider = ({ children }) => {
         
         await checkAuth();
 
-        toast.success(data.data.message);
+        toast.success("Logged in successfully") 
       } else {
-        toast.error(data.data.message);
+        toast.error(data.message);
       }
     } catch (error) {
       toast.error(error.message);
@@ -130,31 +128,19 @@ export const AuthContextProvider = ({ children }) => {
   }, []);
 
   //  SOCKET CONNECTION (ONLY AFTER AUTH)
- useEffect(() => {
-  if (!authUser?._id) return
+useEffect(() => {
+  if (!userId) return
 
-  const newSocket = io(socketUrl, {
-    withCredentials: true
-  })
-
+  const newSocket = io(socketUrl, { withCredentials: true })
   setSocket(newSocket)
 
   newSocket.on("getOnlineUsers", (users) => {
     setOnlineUsers(users)
-    console.log("ONLINE USERS:", users)
-  })
-
-  newSocket.on("connect", () => {
-    console.log("Socket connected:", newSocket.id)
-  })
-
-  newSocket.on("connect_error", (err) => {
-    console.log("Socket error:", err.message)
   })
 
   return () => newSocket.disconnect()
 
-}, [authUser?._id])// ← change dependency to authUser?._id not authUser
+}, [userId]) 
   const value = {
     axios,
     authUser,
