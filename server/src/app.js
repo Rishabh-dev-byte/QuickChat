@@ -48,12 +48,14 @@ io.use((socket, next) => {
 });
 
 io.on("connection", (socket) => {
-  const userId = socket.userId; // comes from middleware above, not handshake
-
+  const userId = socket.userId;
   console.log("New socket connected:", socket.id, "User:", userId);
 
   userSocketMap[userId] = socket.id;
   io.emit("getOnlineUsers", Object.keys(userSocketMap));
+
+
+  socket.emit("getOnlineUsers", Object.keys(userSocketMap));
 
   socket.on("disconnect", () => {
     console.log("User disconnected:", userId);
@@ -61,7 +63,6 @@ io.on("connection", (socket) => {
     io.emit("getOnlineUsers", Object.keys(userSocketMap));
   });
 });
-
 
 
 //middlewares
