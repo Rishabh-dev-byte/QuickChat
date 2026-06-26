@@ -107,9 +107,11 @@ export const AuthContextProvider = ({ children }) => {
     const newSocket = io(socketUrl, { withCredentials: true });
     setSocket(newSocket);
 
-    newSocket.on("getOnlineUsers", (users) => {
-      setOnlineUsers(users);
-    });
+  newSocket.on("getOnlineUsers", (users) => {
+  console.log("ONLINE USERS:", users) // ← ye already hai na?
+  setOnlineUsers(users);
+});
+    
 
     return () => newSocket.disconnect();
   }, [authUser?._id]);
