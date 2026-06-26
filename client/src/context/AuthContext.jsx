@@ -138,7 +138,7 @@ useEffect(() => {
     setOnlineUsers(users)
   })
 
-  return () => newSocket.disconnect()
+  
 
 }, [userId]) 
   const value = {
