@@ -105,8 +105,17 @@ export const AuthContextProvider = ({ children }) => {
     checkAuth();
   }, []);
 
+  // SIRF YE EK SOCKET USEEFFECT RAKHO
   useEffect(() => {
-    if (!userId) return;
+    if (!userId) {
+      if (socket) {
+        socket.disconnect()
+        setSocket(null)
+      }
+      return;
+    }
+
+    if (socket?.connected) return;
 
     const newSocket = io(socketUrl, { withCredentials: true });
     setSocket(newSocket);
@@ -116,27 +125,7 @@ export const AuthContextProvider = ({ children }) => {
       setOnlineUsers(users);
     });
 
-  
-  }, [userId]);useEffect(() => {
-  if (!userId) {
-    if (socket) {
-      socket.disconnect()
-      setSocket(null)
-    }
-    return;
-  }
-
-  // agar socket already connected hai toh mat banao
-  if (socket?.connected) return;
-
-  const newSocket = io(socketUrl, { withCredentials: true });
-  setSocket(newSocket);
-
-  newSocket.on("getOnlineUsers", (users) => {
-    setOnlineUsers(users);
-  });
-
-}, [userId]);
+  }, [userId]);
 
   const value = {
     axios,
