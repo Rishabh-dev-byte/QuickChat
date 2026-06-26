@@ -112,6 +112,7 @@ export const AuthContextProvider = ({ children }) => {
     setSocket(newSocket);
 
     newSocket.on("getOnlineUsers", (users) => {
+      console.log("ONLINE USERS:", users)
       setOnlineUsers(users);
     });
 
