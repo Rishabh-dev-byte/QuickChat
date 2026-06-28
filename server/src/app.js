@@ -54,7 +54,6 @@ io.on("connection", (socket) => {
   userSocketMap[userId] = socket.id;
   io.emit("getOnlineUsers", Object.keys(userSocketMap));
 
-
   socket.emit("getOnlineUsers", Object.keys(userSocketMap));
 
   socket.on("disconnect", () => {
@@ -63,7 +62,6 @@ io.on("connection", (socket) => {
     io.emit("getOnlineUsers", Object.keys(userSocketMap));
   });
 });
-
 
 //middlewares
 app.use(
@@ -76,18 +74,17 @@ app.use(
 app.use(express.json({ limit: "4mb" }));
 app.use(cookieParser());
 
-// ✅ routes
+//routes
 import userRouter from "./routes/user.route.js";
 import messageRouter from "./routes/message.route.js";
-import resetRouter from "./routes/reset.route.js"
+import resetRouter from "./routes/reset.route.js";
+import groupRouter from "./routes/group.route.js";
+app.use("/api/v1/groups", groupRouter);
 
-app.use("/api/v1/auth", resetRouter)
+app.use("/api/v1/auth", resetRouter);
 
 app.use("/api/v1/users", userRouter);
 app.use("/api/v1/messages", messageRouter);
-app.get("/health", (req, res) => {
-  res.status(200).json({ status: "ok" })
-})
 
 connectDB()
   .then(() => {
