@@ -3,7 +3,7 @@ import mongoose, { Schema } from "mongoose";
 const groupSchema = new Schema(
   {
     name: {
-      type: Text,
+      type: String,
       required: true,
       trim: true,
     },

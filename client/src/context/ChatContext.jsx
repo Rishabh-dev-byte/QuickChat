@@ -259,6 +259,11 @@ export const ChatContextProvider = ({ children }) => {
     console.log("SELECTED USER CHANGED:", selectedUsers);
     if (selectedUsers) {
       getMessages(selectedUsers._id);
+       setUnseenMessage((prev) => {
+        const updated = { ...prev };
+        delete updated[selectedUsers._id];
+        return updated;
+      });
     } else {
       setMessage([]);
     }
