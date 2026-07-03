@@ -101,9 +101,7 @@ export const ChatContextProvider = ({ children }) => {
       if (data.success) {
         setGroupMessages((prev) => [...prev, data.data]);
         toast.success("MSG SENT SUCCESSFULLY");
-      } else {
-        toast.error(error.message);
-      }
+      } 
     } catch (error) {
       console.log("CANNOT SENT GRP MSG", error);
       toast.error(error.message);
@@ -124,9 +122,7 @@ export const ChatContextProvider = ({ children }) => {
           setSelectedGroup(data.data);
         }
         toast.success("member added");
-      } else {
-        toast.error(error.message);
-      }
+      } 
     } catch (error) {
       console.log("CANNOT ADD MEMBER", error);
       toast.error(error.message);
@@ -147,9 +143,7 @@ export const ChatContextProvider = ({ children }) => {
           setSelectedGroup(data.data);
         }
         toast.success("member removed");
-      } else {
-        toast.error(error.message);
-      }
+      } 
     } catch (error) {
       console.log("CANNOT ADD MEMBER", error);
       toast.error(error.message);
@@ -311,6 +305,7 @@ export const ChatContextProvider = ({ children }) => {
     updateGroup,
     deleteGroup,
     leaveGroup,
+    unseenGroupMessages
   };
   return <ChatContext.Provider value={value}>{children}</ChatContext.Provider>;
 };

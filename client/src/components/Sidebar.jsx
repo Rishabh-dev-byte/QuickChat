@@ -10,7 +10,7 @@ const Sidebar = () => {
 
   const {
     users, unseenmessage, selectedUsers, setSelectedUser, setUnseenMessage, getUsers,
-    group, selectedGroup, setSelectedGroup, unseenGroupMessages, getMyGroup, createGroup
+    group, selectedGroup, setSelectedGroup, unseenGroupMessages={}, getMyGroup, createGroup
   } = useChatContext();
 
   const [input, setInput] = useState("")
