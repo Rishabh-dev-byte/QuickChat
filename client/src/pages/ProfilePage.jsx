@@ -2,6 +2,7 @@ import React, { useState } from 'react'
 import assets from '../assets/assets'
 import { useNavigate } from 'react-router-dom'
 import { useAuthContext } from '../context/AuthContext'
+import { useChatContext } from '../context/ChatContext'
 
 const ProfilePage = () => {
   const[Profileimg,setProfileimg]=useState("")
@@ -9,6 +10,7 @@ const ProfilePage = () => {
   const[Name,setName]=useState("")
   const navigate = useNavigate()
   const {authUser,updateprofile} = useAuthContext()
+  
 
  const handleSubmit = async (event) => {
   event.preventDefault();
@@ -28,6 +30,7 @@ const ProfilePage = () => {
 
 
   return (
+    
     <div className='min-h-screen  bg-no-repeat bg-cover flex justify-center items-center'>
       <div className='flex w-5/6 max-w-2xl backdrop-blur-2xl border-b-emerald-100 border-2 justify-center rounded-2xl max-sm:flex-col-reverse items-center text-amber-100 '>
         <form className='p-10 gap-3 flex flex-col'onSubmit={handleSubmit}>

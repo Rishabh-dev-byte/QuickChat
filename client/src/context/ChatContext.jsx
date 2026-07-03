@@ -108,11 +108,11 @@ export const ChatContextProvider = ({ children }) => {
     }
   };
 
-  const addMember = async (groupId, formData) => {
+  const addMember = async (groupId, userId) => {
     try {
       const { data } = await axios.post(
         `groups/addmember/${groupId}`,
-        formData,
+        {userId}
       );
       if (data.success) {
         setGroup((prev) =>
@@ -129,11 +129,11 @@ export const ChatContextProvider = ({ children }) => {
     }
   };
 
-  const removeMember = async (groupId, formData) => {
+  const removeMember = async (groupId, userId) => {
     try {
       const { data } = await axios.post(
         `groups/removemember/${groupId}`,
-        formData,
+       {userId}
       );
       if (data.success) {
         setGroup((prev) =>
@@ -145,7 +145,7 @@ export const ChatContextProvider = ({ children }) => {
         toast.success("member removed");
       } 
     } catch (error) {
-      console.log("CANNOT ADD MEMBER", error);
+      console.log("CANNOT REMOVE MEMBER", error);
       toast.error(error.message);
     }
   };

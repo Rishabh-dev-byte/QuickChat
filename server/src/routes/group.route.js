@@ -26,3 +26,4 @@ router.route("/delete/:groupId").delete(verifyJWT, deleteGroup)
 router.route("/leave/:groupId").post(verifyJWT, leaveGroup)
 
 export default router
+

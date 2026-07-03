@@ -40,7 +40,7 @@ const ChatContainer = () => {
         await sendGrpMsg(selectedGroup._id, { text: msgs });
       } else {
         const formData = new FormData();
-        formData.append("text", text);
+        formData.append("text", msgs);
         formData.append("image", img);
         await sendGrpMsg(selectedGroup._id, formData);
       }

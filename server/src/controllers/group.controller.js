@@ -59,7 +59,8 @@ export const getMyGroup = asyncHandler(async (req, res) => {
 });
 
 export const sendGroupMessage = asyncHandler(async (req, res) => {
-  const { message } = req.body;
+ 
+  const { text } = req.body;
 
   const group = await Group.findById(req.params.groupId);
   if (!group) {
@@ -70,9 +71,11 @@ export const sendGroupMessage = asyncHandler(async (req, res) => {
     seenBy: [req.user._id],
   };
 
-  if (message) groupMsg.text = message;
-
+  if (text) groupMsg.text = text;
+  
+  
   const imageLocalPath = req.file?.path;
+  
   if (imageLocalPath) {
     const img = await uploadOnCloudinary(imageLocalPath);
     if (img?.url) {
@@ -182,7 +185,9 @@ export const removeMember = asyncHandler(async (req, res) => {
     throw new ApiError(400, "admin cannot be removed");
   }
 
-  group.members = group.members.filter((m) => m.toString() !== userId);
+  group.members = group.members.filter(
+  (m) => m && m.toString() !== userId.toString()
+);
   await group.save({ validateBeforeSave: false });
 
   const updatedGroup = await Group.findById(groupId)
