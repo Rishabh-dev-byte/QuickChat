@@ -14,19 +14,36 @@ const RightSidebar = () => {
     updateGroup,
     deleteGroup,
     leaveGroup,
+    users,
   } = useChatContext();
   const { logout, onlineUsers, authUser } = useAuthContext();
 
   const [showAddMember, setShowAddMember] = useState(false);
-  const { users } = useChatContext();
+  const [showUpdateGroup, setShowUpdateGroup] = useState(false);
+  const [newGroupName, setNewGroupName] = useState("");
+  const [newAvatar, setNewAvatar] = useState(null);
 
   const isAdmin = selectedGroup?.admin?._id === authUser?._id;
 
-  // agar kuch bhi select nahi toh kuch mat dikhao
+  const handleUpdateGroup = async (e) => {
+    e.preventDefault()
+    if (!newGroupName && !newAvatar) return
+
+    const formData = new FormData()
+    if (newGroupName) formData.append("name", newGroupName)
+    if (newAvatar) formData.append("avatar", newAvatar)
+
+    await updateGroup(selectedGroup._id, formData)
+    setShowUpdateGroup(false)
+    setNewGroupName("")
+    setNewAvatar(null)
+  }
+
   if (!selectedUsers && !selectedGroup) return null;
 
   return (
     <div className="bg-[#8185B2]/10 text-white w-full h-full relative overflow-y-scroll max-md:hidden">
+
       {/* 1-1 CHAT SIDEBAR */}
       {selectedUsers && (
         <>
@@ -48,21 +65,14 @@ const RightSidebar = () => {
 
           <hr className="border-[#ffffff50] my-4" />
 
-          {/* Media */}
           <div className="px-5 text-xs">
             <p>Media</p>
             <div className="mt-2 max-h-48 overflow-y-auto grid grid-cols-2 gap-4 opacity-80 mb-2">
-              {message
-                .filter((msg) => msg.image)
-                .map((msg, index) => (
-                  <div
-                    key={index}
-                    onClick={() => window.open(msg.image)}
-                    className="cursor-pointer rounded"
-                  >
-                    <img src={msg.image} className="h-full rounded-md" />
-                  </div>
-                ))}
+              {message.filter((msg) => msg.image).map((msg, index) => (
+                <div key={index} onClick={() => window.open(msg.image)} className="cursor-pointer rounded">
+                  <img src={msg.image} className="h-full rounded-md" />
+                </div>
+              ))}
             </div>
           </div>
         </>
@@ -74,23 +84,69 @@ const RightSidebar = () => {
           <div className="flex flex-col pt-10 items-center font-light mx-auto gap-2 text-xs">
             <div className="w-20 h-20 rounded-full bg-violet-500/30 flex items-center justify-center text-2xl font-bold">
               {selectedGroup.avatar ? (
-                <img
-                  src={selectedGroup.avatar}
-                  alt=""
-                  className="w-full h-full rounded-full object-cover"
-                />
+                <img src={selectedGroup.avatar} alt="" className="w-full h-full rounded-full object-cover" />
               ) : (
                 selectedGroup.name.charAt(0).toUpperCase()
               )}
             </div>
             <h1 className="text-xl font-medium">{selectedGroup.name}</h1>
-            <p className="text-gray-400">
-              {selectedGroup.members?.length} members
-            </p>
+            <p className="text-gray-400">{selectedGroup.members?.length} members</p>
+            {isAdmin && <p className="text-violet-400 text-xs">You are admin</p>}
+
+            {/* Edit button — sirf admin ke liye */}
             {isAdmin && (
-              <p className="text-violet-400 text-xs">You are admin</p>
+              <button
+                onClick={() => setShowUpdateGroup(!showUpdateGroup)}
+                className="mt-1 px-4 py-1 rounded-full bg-violet-500/20 text-violet-300 text-xs hover:bg-violet-500/30 transition-colors"
+              >
+                {showUpdateGroup ? "Cancel" : "Edit Group"}
+              </button>
             )}
           </div>
+
+          {/* Update Group Form */}
+          {showUpdateGroup && isAdmin && (
+            <form onSubmit={handleUpdateGroup} className="px-5 mt-4 flex flex-col gap-3">
+              <input
+                type="text"
+                placeholder={`New name (current: ${selectedGroup.name})`}
+                value={newGroupName}
+                onChange={(e) => setNewGroupName(e.target.value)}
+                className="p-2 rounded-lg bg-[#282142] text-white text-xs border border-gray-600 outline-none"
+              />
+
+              {/* Avatar upload */}
+              <div className="flex items-center gap-2">
+                <label
+                  htmlFor="groupAvatar"
+                  className="px-3 py-1.5 rounded-lg bg-[#282142] text-gray-400 text-xs border border-gray-600 cursor-pointer hover:bg-white/10"
+                >
+                  {newAvatar ? newAvatar.name : "Change Avatar"}
+                </label>
+                <input
+                  type="file"
+                  id="groupAvatar"
+                  accept="image/png, image/jpeg"
+                  hidden
+                  onChange={(e) => setNewAvatar(e.target.files[0])}
+                />
+                {newAvatar && (
+                  <img
+                    src={URL.createObjectURL(newAvatar)}
+                    alt="preview"
+                    className="w-8 h-8 rounded-full object-cover"
+                  />
+                )}
+              </div>
+
+              <button
+                type="submit"
+                className="w-full py-2 rounded-lg bg-violet-500 text-white text-xs hover:bg-violet-600 transition-colors"
+              >
+                Save Changes
+              </button>
+            </form>
+          )}
 
           <hr className="border-[#ffffff50] my-4" />
 
@@ -99,10 +155,7 @@ const RightSidebar = () => {
             <p className="text-xs text-gray-400 mb-3">Members</p>
             <div className="flex flex-col gap-2">
               {selectedGroup.members?.map((member, index) => (
-                <div
-                  key={index}
-                  className="flex items-center gap-2 p-2 rounded-lg bg-white/5"
-                >
+                <div key={index} className="flex items-center gap-2 p-2 rounded-lg bg-white/5">
                   <img
                     src={member.avatar || assets.avatar_icon}
                     alt=""
@@ -114,24 +167,18 @@ const RightSidebar = () => {
                       <p className="text-violet-400 text-xs">Admin</p>
                     )}
                   </div>
-                
-                  {isAdmin &&
-                    member._id !== authUser?._id &&
-                    member._id !== selectedGroup.admin?._id && (
-                      <button
-                        onClick={() =>
-                          removeMember(selectedGroup._id, member._id)
-                        }
-                        className="text-red-400 text-xs hover:text-red-300"
-                      >
-                        Remove
-                      </button>
-                    )}
+                  {isAdmin && member._id !== authUser?._id && member._id !== selectedGroup.admin?._id && (
+                    <button
+                      onClick={() => removeMember(selectedGroup._id, member._id)}
+                      className="text-red-400 text-xs hover:text-red-300"
+                    >
+                      Remove
+                    </button>
+                  )}
                 </div>
               ))}
             </div>
 
-            
             {isAdmin && (
               <button
                 onClick={() => setShowAddMember(!showAddMember)}
@@ -141,13 +188,10 @@ const RightSidebar = () => {
               </button>
             )}
 
-            {/* Add Member Dropdown */}
             {showAddMember && (
               <div className="mt-2 flex flex-col gap-2 max-h-48 overflow-y-auto">
                 {users
-                  .filter(
-                    (u) => !selectedGroup.members?.find((m) => m._id === u._id),
-                  )
+                  .filter((u) => !selectedGroup.members?.find((m) => m._id === u._id))
                   .map((user) => (
                     <div
                       key={user._id}
@@ -157,11 +201,7 @@ const RightSidebar = () => {
                       }}
                       className="flex items-center gap-2 p-2 rounded-lg bg-white/5 cursor-pointer hover:bg-white/10"
                     >
-                      <img
-                        src={user.avatar || assets.avatar_icon}
-                        alt=""
-                        className="w-7 h-7 rounded-full"
-                      />
+                      <img src={user.avatar || assets.avatar_icon} alt="" className="w-7 h-7 rounded-full" />
                       <p className="text-sm">{user.fullName}</p>
                     </div>
                   ))}
@@ -175,25 +215,18 @@ const RightSidebar = () => {
           <div className="px-5 text-xs">
             <p className="text-gray-400 mb-2">Media</p>
             <div className="mt-2 max-h-48 overflow-y-auto grid grid-cols-2 gap-4 opacity-80 mb-2">
-              {groupMessages
-                .filter((msg) => msg.image)
-                .map((msg, index) => (
-                  <div
-                    key={index}
-                    onClick={() => window.open(msg.image)}
-                    className="cursor-pointer rounded"
-                  >
-                    <img src={msg.image} className="h-full rounded-md" />
-                  </div>
-                ))}
+              {groupMessages.filter((msg) => msg.image).map((msg, index) => (
+                <div key={index} onClick={() => window.open(msg.image)} className="cursor-pointer rounded">
+                  <img src={msg.image} className="h-full rounded-md" />
+                </div>
+              ))}
             </div>
           </div>
 
           <hr className="border-[#ffffff50] my-4" />
 
           {/* Group Actions */}
-          <div className="px-5 flex flex-col gap-2 mb-20">
-            {/* Leave Group — sirf non-admin ke liye */}
+          <div className="px-5 flex flex-col gap-2">
             {!isAdmin && (
               <button
                 onClick={() => leaveGroup(selectedGroup._id)}
@@ -202,8 +235,6 @@ const RightSidebar = () => {
                 Leave Group
               </button>
             )}
-
-            {/* Delete Group — sirf admin ke liye */}
             {isAdmin && (
               <button
                 onClick={() => deleteGroup(selectedGroup._id)}
