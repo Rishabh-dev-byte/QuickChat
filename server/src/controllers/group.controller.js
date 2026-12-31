@@ -4,7 +4,7 @@ import ApiError from "../utils/ApiError.js";
 import ApiResponse from "../utils/ApiResponse.js";
 import { Group } from "../models/group.model.js";
 import { groupMessage } from "../models/groupMessage.model.js";
-import { io, userSocketMap } from "../app.js";
+import { io} from "../app.js";
 
 export const createGroup = asyncHandler(async (req, res) => {
   const { name, members } = req.body;
