@@ -88,8 +88,8 @@ const Login = asyncHandler(async (req, res) => {
   );
 
 const options = {
-  httpOnly: true,
-  secure: true,     //MUST be false in localhost
+  httpOnly: true,   //cookies cannot be accessed from the frontend like document.cookie
+  secure: true,     //allows to send cookies over HTTPS only
   sameSite: "none",   // important
 };
   return res
@@ -217,8 +217,12 @@ const refreshAccessToken = asyncHandler(async(req,res)=>{
     throw new ApiError(401,"refereshToken is missing")
    }
 
-   const decodedToken = jwt.verify(incomingRefreshToken,process.env.REFRESH_TOKEN_SECRET)
-
+      let decodedToken;
+    try {
+          decodedToken = jwt.verify(incomingRefreshToken, process.env.REFRESH_TOKEN_SECRET);
+         } catch (err) {
+           throw new ApiError(401, "invalid or expired refresh token");
+           }
    const user = await User.findById(decodedToken._id)
 
    if(!user){

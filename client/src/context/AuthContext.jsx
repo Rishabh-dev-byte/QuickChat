@@ -2,8 +2,9 @@ import { createContext, useContext, useEffect, useState } from "react";
 import axios from "axios";
 import toast from "react-hot-toast";
 import io from "socket.io-client";
+let refreshPromise = null;
 
-axios.defaults.withCredentials = true
+axios.defaults.withCredentials = true;
 
 const backendUrl = import.meta.env.VITE_BACKEND_URL;
 const socketUrl = import.meta.env.VITE_SOCKET_URL;
@@ -18,34 +19,41 @@ export const AuthContextProvider = ({ children }) => {
   const [socket, setSocket] = useState(null);
   const [userId, setUserId] = useState(null);
 
-  useEffect(() => {
-    const interceptor = axios.interceptors.response.use(
-      (response) => response,
-      async (error) => {
-        const originalRequest = error.config;
-        if (
-          error.response?.status === 401 &&
-          error.response?.data?.message === "ACCESS_TOKEN_EXPIRED" &&
-          !originalRequest._retry
-        ) {
-          originalRequest._retry = true;
-          try {
-            await axios.post("/users/refresh");
-            return axios(originalRequest);
-          } catch (refreshError) {
-            setAuthUser(null);
-            setUserId(null);
-            setOnlineUsers([]);
-            if (socket) socket.disconnect();
-            toast.error("Session expired, please log in again");
-            return Promise.reject(refreshError);
+useEffect(() => {
+  const interceptor = axios.interceptors.response.use(
+    (response) => response,
+    async (error) => {
+      const originalRequest = error.config;
+      if (
+        error.response?.status === 401 &&
+        error.response?.data?.message === "ACCESS_TOKEN_EXPIRED" &&
+        !originalRequest._retry
+      ) {
+        originalRequest._retry = true;
+        try {
+          if (!refreshPromise) {
+            refreshPromise = axios.post("/users/refresh").finally(() => {
+              refreshPromise = null;
+            });
           }
+          await refreshPromise;
+        } catch (refreshError) {
+          setAuthUser(null);
+          setUserId(null);
+          setOnlineUsers([]);
+          toast.error("Session expired, please log in again", {
+            id: "session-expired",
+          });
+          return Promise.reject(refreshError);
         }
-        return Promise.reject(error);
+
+        return axios(originalRequest);
       }
-    );
-    return () => axios.interceptors.response.eject(interceptor);
-  }, []);
+      return Promise.reject(error);
+    },
+  );
+  return () => axios.interceptors.response.eject(interceptor);
+}, []);
 
   const checkAuth = async () => {
     try {
@@ -109,8 +117,8 @@ export const AuthContextProvider = ({ children }) => {
   useEffect(() => {
     if (!userId) {
       if (socket) {
-        socket.disconnect()
-        setSocket(null)
+        socket.disconnect();
+        setSocket(null);
       }
       return;
     }
@@ -121,10 +129,9 @@ export const AuthContextProvider = ({ children }) => {
     setSocket(newSocket);
 
     newSocket.on("getOnlineUsers", (users) => {
-      console.log("ONLINE USERS:", users)
+      console.log("ONLINE USERS:", users);
       setOnlineUsers(users);
     });
-
   }, [userId]);
 
   const value = {

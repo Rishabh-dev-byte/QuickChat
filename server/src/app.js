@@ -10,12 +10,12 @@ import dotenv from "dotenv";
 
 dotenv.config({ path: "./.env" }); // It loads environment variables from your .env file into process.env
 
-const app = express();
+const app = express(); // creates an express application
 
 //create HTTP server
-export const server = http.createServer(app);
+export const server = http.createServer(app); //Creates a Node.js HTTP server and attaches your Express application to it.
 
-//socket.io setup
+//socket.io server is created here
 export const io = new Server(server, {
   cors: {
     origin: process.env.FRONTEND_URL,
@@ -24,7 +24,7 @@ export const io = new Server(server, {
 });
 
 // online users map
-export const userSocketMap = {};
+export const userSocketMap = {}; // for online users tracking
 
 // middleware that runs before every socket connection
 io.use((socket, next) => {
@@ -67,12 +67,12 @@ io.on("connection", (socket) => {
 app.use(
   cors({
     origin: process.env.FRONTEND_URL,
-    credentials: true,
+    credentials: true, //allows browser requests to include credentials, such as cookies.
   }),
 );
 
-app.use(express.json({ limit: "4mb" }));
-app.use(cookieParser());
+app.use(express.json({ limit: "4mb" })); //reads incoming JSON request bodies and makes the parsed data available through req.body.
+app.use(cookieParser()); //This middleware parses cookies sent with incoming requests and makes them available through req.cookies.
 
 //routes
 import userRouter from "./routes/user.route.js";
@@ -85,6 +85,14 @@ app.use("/api/v1/auth", resetRouter);
 
 app.use("/api/v1/users", userRouter);
 app.use("/api/v1/messages", messageRouter);
+
+app.use((err, req, res, next) => {
+  const statusCode = err.statusCode || 500;
+  res.status(statusCode).json({
+    success: false,
+    message: err.message || "Internal Server Error",
+  });
+});
 
 connectDB()
   .then(() => {

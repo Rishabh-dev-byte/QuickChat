@@ -17,7 +17,7 @@ const Sidebar = () => {
   const [activeTab, setActiveTab] = useState("users") 
   const [showCreateGroup, setShowCreateGroup] = useState(false)
 
-  // create group form state
+  
   const [groupName, setGroupName] = useState("")
   const [selectedMembers, setSelectedMembers] = useState([])
 
