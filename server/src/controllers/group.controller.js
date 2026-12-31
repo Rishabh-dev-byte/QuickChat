@@ -97,15 +97,11 @@ export const sendGroupMessage = asyncHandler(async (req, res) => {
     .findById(createdMsg._id)
     .populate("senderId", "fullName avatar");
 
-  group.members.forEach((memberId) => {
-    const memberStr = memberId.toString();
-    if (memberStr !== req.user._id.toString()) {
-      const memberSocketId = userSocketMap[memberStr];
-      if (memberSocketId) {
-        io.to(memberSocketId).emit("groupMessage", populatedMsg);
-      }
-    }
-  });
+  const others = group.members
+  .map((m) => m.toString())
+  .filter((m) => m !== req.user._id.toString())
+
+io.to(others).emit("groupMessage", populatedMsg)
 
   res
     .status(200)

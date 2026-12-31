@@ -23,8 +23,8 @@ export const io = new Server(server, {
   },
 });
 
-// online users map
-export const userSocketMap = {}; // for online users tracking
+
+
 
 // middleware that runs before every socket connection
 io.use((socket, next) => {
@@ -47,21 +47,23 @@ io.use((socket, next) => {
   }
 });
 
+// online users map
+const onlineCount = {}
+const getOnlineUsers = () => Object.keys(onlineCount) // for online users tracking
+
 io.on("connection", (socket) => {
-  const userId = socket.userId;
-  console.log("New socket connected:", socket.id, "User:", userId);
+  const userId = socket.userId
+  socket.join(userId) 
 
-  userSocketMap[userId] = socket.id;
-  io.emit("getOnlineUsers", Object.keys(userSocketMap));
-
-  socket.emit("getOnlineUsers", Object.keys(userSocketMap));
+  onlineCount[userId] = (onlineCount[userId] || 0) + 1
+  io.emit("getOnlineUsers", getOnlineUsers())
 
   socket.on("disconnect", () => {
-    console.log("User disconnected:", userId);
-    delete userSocketMap[userId];
-    io.emit("getOnlineUsers", Object.keys(userSocketMap));
-  });
-});
+    onlineCount[userId] -= 1
+    if (onlineCount[userId] <= 0) delete onlineCount[userId]
+    io.emit("getOnlineUsers", getOnlineUsers())
+  })
+})
 
 //middlewares
 app.use(

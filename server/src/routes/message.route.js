@@ -5,8 +5,8 @@ import { upload } from "../middlewares/multer.middleware.js"
 const router = Router();
 router.route("/getsidebarusers").get(verifyJWT,getUsersForSidebar)
 router.route("/getmessage/:id").get(verifyJWT,getMessages)
-router.route("/toggle/:messageId").patch(toggleSeen)
-router.route("/sendmsg/:id").post(upload.single("image"),verifyJWT,sendMessage)
+router.route("/toggle/:messageId").patch(verifyJWT,toggleSeen)
+router.route("/sendmsg/:id").post(verifyJWT, upload.single("image"), sendMessage)
 
 
 

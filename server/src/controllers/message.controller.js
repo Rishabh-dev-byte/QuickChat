@@ -3,7 +3,7 @@ import ApiError from "../utils/ApiError.js";
 import ApiResponse from "../utils/ApiResponse.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { uploadOnCloudinary } from "../utils/Cloudinary.js";
-import {io,userSocketMap} from "../app.js"
+import {io} from "../app.js"
 import { User } from "../models/user.model.js";
 
 
@@ -42,9 +42,13 @@ const getMessages = asyncHandler(async(req,res)=>{
 const toggleSeen = asyncHandler(async(req,res)=>{
       const {messageId} = req.params
       
-      const toggle = await Message.findByIdAndUpdate(messageId,{$set:{
+      const toggle = await Message.findOneAndUpdate( { _id: messageId, receiverId: req.user._id },{$set:{
         seen:true
       }},{new:true})
+
+      if(!toggle){
+        throw new ApiError(401,"message not toggled")
+      }
 
       return res.status(200).json(new ApiResponse(200,toggle,"message toggled"))
 })
@@ -78,11 +82,7 @@ const sendMessage = asyncHandler(async(req,res)=>{
 
     //emit new message to the receiver
 
-    const receiverSocketId = userSocketMap[id]
-    if(receiverSocketId){
-        io.to(receiverSocketId).emit("message",message)
-    }
-
+     io.to(id).emit("message", message)
     
 
     return res.status(200).json(new ApiResponse(200,message,"message created successfully"))
