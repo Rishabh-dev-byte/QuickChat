@@ -5,7 +5,7 @@ import { useAuthContext } from "../context/AuthContext";
 import { useChatContext } from "../context/ChatContext";
 import { useEffect } from "react";
 
-const ChatContainer = () => {
+const ChatContainer = ({ onOpenInfo }) => {
   const { authUser, onlineUsers } = useAuthContext();
   const {
     message,
@@ -119,6 +119,15 @@ const ChatContainer = () => {
           alt=""
           className="max-md:hidden max-w-5 cursor-pointer"
         />
+
+        <button
+          type="button"
+          onClick={onOpenInfo}
+          aria-label="Chat info"
+          className="md:hidden p-2 -mr-2 cursor-pointer"
+        >
+          <img src={assets.help_icon} alt="" className="w-5" />
+        </button>
       </div>
       {/* chat area */}
       <div className="flex flex-col h-[calc(100%-120px)] overflow-y-scroll p-3 pb-6">

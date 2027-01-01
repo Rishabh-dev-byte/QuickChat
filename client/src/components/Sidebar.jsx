@@ -6,14 +6,13 @@ import { useChatContext } from "../context/ChatContext";
 
 const Sidebar = () => {
   const navigate = useNavigate();
-  const { logout, onlineUsers, authUser } = useAuthContext();
+  const { logout, onlineUsers } = useAuthContext();
 
   const {
     users,
-    unseenmessage,
+    unseenmessage = {},
     selectedUsers,
     setSelectedUser,
-    setUnseenMessage,
     getUsers,
     group,
     selectedGroup,
@@ -45,19 +44,22 @@ const Sidebar = () => {
     getMyGroup();
   }, []);
 
+  const closeModal = () => {
+    setShowCreateGroup(false);
+    setGroupName("");
+    setSelectedMembers([]);
+  };
+
   const handleCreateGroup = async (e) => {
     e.preventDefault();
-    if (!groupName || selectedMembers.length === 0) {
-      return;
-    }
+    if (!groupName || selectedMembers.length === 0) return;
+
     const formData = new FormData();
     formData.append("name", groupName);
     selectedMembers.forEach((id) => formData.append("members[]", id));
 
     await createGroup(formData);
-    setShowCreateGroup(false);
-    setGroupName("");
-    setSelectedMembers([]);
+    closeModal();
   };
 
   const toggleMember = (userId) => {
@@ -70,23 +72,29 @@ const Sidebar = () => {
 
   return (
     <div
-      className={`bg-[#8185B2]/10 h-full p-5 rounded-r-xl overflow-y-scroll text-white ${selectedUsers || selectedGroup ? "max-md:hidden" : ""}`}
+      className={`bg-[#8185B2]/10 h-full min-w-0 p-4 lg:p-5 rounded-r-xl overflow-y-auto overflow-x-hidden text-white ${
+        selectedUsers || selectedGroup ? "max-md:hidden" : ""
+      }`}
     >
       {/* Header */}
       <div className="pb-5">
-        <div className="flex justify-between items-center">
-          <img src={assets.logo} alt="logo" className="max-w-40" />
+        <div className="flex items-center justify-between gap-2">
+          <img
+            src={assets.logo}
+            alt="logo"
+            className="min-w-0 h-auto max-w-[45%] md:max-w-[110px] xl:max-w-40 object-contain"
+          />
 
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5">
             <button
               onClick={() => navigate("/profile")}
-              className="px-3 py-1.5 text-xs rounded-full bg-[#282142] text-gray-200 cursor-pointer"
+              className="px-2.5 py-1.5 text-xs rounded-full bg-[#282142] text-gray-200 cursor-pointer"
             >
               Profile
             </button>
             <button
               onClick={logout}
-              className="px-3 py-1.5 text-xs rounded-full bg-red-500/20 text-red-400 cursor-pointer"
+              className="px-2.5 py-1.5 text-xs rounded-full bg-red-500/20 text-red-400 cursor-pointer"
             >
               Logout
             </button>
@@ -94,13 +102,13 @@ const Sidebar = () => {
         </div>
 
         {/* Search */}
-        <div className="flex gap-2 items-center rounded-full bg-[#282142] h-full py-3 px-4 mt-5">
-          <img src={assets.search_icon} alt="searchbar" className="w-3" />
+        <div className="flex gap-2 items-center rounded-full bg-[#282142] py-3 px-4 mt-5">
+          <img src={assets.search_icon} alt="search" className="w-3" />
           <input
             onChange={(e) => setInput(e.target.value)}
             type="text"
             placeholder="Search..."
-            className="bg-transparent text-white text-xs border-none outline-none flex-1"
+            className="bg-transparent text-white text-xs border-none outline-none flex-1 min-w-0"
           />
         </div>
 
@@ -108,13 +116,21 @@ const Sidebar = () => {
         <div className="flex mt-4 gap-2">
           <button
             onClick={() => setActiveTab("users")}
-            className={`flex-1 py-1.5 text-xs rounded-full transition-colors ${activeTab === "users" ? "bg-violet-500 text-white" : "bg-[#282142] text-gray-400"}`}
+            className={`flex-1 py-1.5 text-xs rounded-full transition-colors cursor-pointer ${
+              activeTab === "users"
+                ? "bg-violet-500 text-white"
+                : "bg-[#282142] text-gray-400"
+            }`}
           >
             Chats
           </button>
           <button
             onClick={() => setActiveTab("groups")}
-            className={`flex-1 py-1.5 text-xs rounded-full transition-colors ${activeTab === "groups" ? "bg-violet-500 text-white" : "bg-[#282142] text-gray-400"}`}
+            className={`flex-1 py-1.5 text-xs rounded-full transition-colors cursor-pointer ${
+              activeTab === "groups"
+                ? "bg-violet-500 text-white"
+                : "bg-[#282142] text-gray-400"
+            }`}
           >
             Groups
           </button>
@@ -124,22 +140,24 @@ const Sidebar = () => {
       {/* USERS TAB */}
       {activeTab === "users" && (
         <div className="flex flex-col">
-          {filteredUsers.map((user, index) => (
+          {filteredUsers.map((user) => (
             <div
               onClick={() => {
                 setSelectedUser(user);
                 setSelectedGroup(null);
               }}
-              key={index}
-              className={`flex justify-start items-center gap-2 p-2 pl-4 relative rounded cursor-pointer max-sm:text-sm ${selectedUsers?._id === user?._id && "bg-[#282142]/50"}`}
+              key={user._id}
+              className={`flex items-center gap-2 p-2 pl-3 pr-10 relative rounded cursor-pointer max-sm:text-sm ${
+                selectedUsers?._id === user?._id ? "bg-[#282142]/50" : ""
+              }`}
             >
               <img
                 src={user?.avatar || assets?.avatar_icon}
                 alt=""
-                className="w-[35px] aspect-[1/1] rounded-full"
+                className="w-[35px] shrink-0 aspect-square rounded-full object-cover"
               />
-              <div className="flex flex-col leading-5">
-                <p>{user?.fullName}</p>
+              <div className="flex flex-col leading-5 min-w-0">
+                <p className="truncate">{user?.fullName}</p>
                 {onlineUsers.includes(String(user._id)) ? (
                   <span className="text-green-400 text-xs">Online</span>
                 ) : (
@@ -159,25 +177,25 @@ const Sidebar = () => {
       {/* GROUPS TAB */}
       {activeTab === "groups" && (
         <div className="flex flex-col">
-          {/* Create Group Button */}
           <button
             onClick={() => setShowCreateGroup(true)}
-            className="flex items-center gap-2 p-2 pl-4 mb-2 rounded cursor-pointer bg-violet-500/20 hover:bg-violet-500/30 transition-colors text-sm text-violet-300"
+            className="flex items-center gap-2 p-2 pl-3 mb-2 rounded cursor-pointer bg-violet-500/20 hover:bg-violet-500/30 transition-colors text-sm text-violet-300"
           >
             <span className="text-lg">+</span> New Group
           </button>
 
-          {/* Group List */}
-          {filteredGroups.map((g, index) => (
+          {filteredGroups.map((g) => (
             <div
               onClick={() => {
                 setSelectedGroup(g);
                 setSelectedUser(null);
               }}
-              key={index}
-              className={`flex justify-start items-center gap-2 p-2 pl-4 relative rounded cursor-pointer max-sm:text-sm ${selectedGroup?._id === g?._id && "bg-[#282142]/50"}`}
+              key={g._id}
+              className={`flex items-center gap-2 p-2 pl-3 pr-10 relative rounded cursor-pointer max-sm:text-sm ${
+                selectedGroup?._id === g?._id ? "bg-[#282142]/50" : ""
+              }`}
             >
-              <div className="w-[35px] h-[35px] rounded-full bg-violet-500/30 flex items-center justify-center text-sm font-bold flex-shrink-0">
+              <div className="w-[35px] h-[35px] rounded-full bg-violet-500/30 flex items-center justify-center text-sm font-bold shrink-0">
                 {g.avatar ? (
                   <img
                     src={g.avatar}
@@ -188,8 +206,8 @@ const Sidebar = () => {
                   g.name.charAt(0).toUpperCase()
                 )}
               </div>
-              <div className="flex flex-col leading-5">
-                <p>{g.name}</p>
+              <div className="flex flex-col leading-5 min-w-0">
+                <p className="truncate">{g.name}</p>
                 <span className="text-gray-400 text-xs">
                   {g.members.length} members
                 </span>
@@ -212,36 +230,40 @@ const Sidebar = () => {
 
       {/* CREATE GROUP MODAL */}
       {showCreateGroup && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
-          <div className="bg-[#1a1a2e] border border-gray-600 rounded-xl p-6 w-80 max-h-[80vh] overflow-y-auto">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 px-4">
+          <div className="bg-[#1a1a2e] border border-gray-600 rounded-xl p-5 w-full max-w-sm max-h-[80vh] overflow-y-auto">
             <h2 className="text-white font-semibold mb-4">Create Group</h2>
 
             <form onSubmit={handleCreateGroup} className="flex flex-col gap-4">
-              {/* Group Name */}
               <input
                 type="text"
                 placeholder="Group name"
                 value={groupName}
                 onChange={(e) => setGroupName(e.target.value)}
-                className="p-2 rounded-lg bg-[#282142] text-white text-sm border border-gray-600 outline-none"
+                className="p-2 rounded-lg bg-[#282142] text-white text-base sm:text-sm border border-gray-600 outline-none"
                 required
               />
 
-              {/* Select Members */}
               <p className="text-gray-400 text-xs">Select members:</p>
               <div className="flex flex-col gap-2 max-h-48 overflow-y-auto">
                 {users.map((user) => (
                   <div
                     key={user._id}
                     onClick={() => toggleMember(user._id)}
-                    className={`flex items-center gap-2 p-2 rounded-lg cursor-pointer transition-colors ${selectedMembers.includes(user._id) ? "bg-violet-500/30 border border-violet-500/50" : "bg-[#282142]"}`}
+                    className={`flex items-center gap-2 p-2 rounded-lg cursor-pointer transition-colors ${
+                      selectedMembers.includes(user._id)
+                        ? "bg-violet-500/30 border border-violet-500/50"
+                        : "bg-[#282142]"
+                    }`}
                   >
                     <img
                       src={user.avatar || assets.avatar_icon}
                       alt=""
-                      className="w-8 h-8 rounded-full"
+                      className="w-8 h-8 rounded-full shrink-0 object-cover"
                     />
-                    <p className="text-sm text-white">{user.fullName}</p>
+                    <p className="text-sm text-white truncate min-w-0">
+                      {user.fullName}
+                    </p>
                     {selectedMembers.includes(user._id) && (
                       <span className="ml-auto text-violet-400 text-xs">✓</span>
                     )}
@@ -252,18 +274,14 @@ const Sidebar = () => {
               <div className="flex gap-2 mt-2">
                 <button
                   type="button"
-                  onClick={() => {
-                    setShowCreateGroup(false);
-                    setGroupName("");
-                    setSelectedMembers([]);
-                  }}
-                  className="flex-1 py-2 rounded-lg bg-gray-700 text-white text-sm"
+                  onClick={closeModal}
+                  className="flex-1 py-2 rounded-lg bg-gray-700 text-white text-sm cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 py-2 rounded-lg bg-violet-500 text-white text-sm"
+                  className="flex-1 py-2 rounded-lg bg-violet-500 text-white text-sm cursor-pointer"
                 >
                   Create
                 </button>

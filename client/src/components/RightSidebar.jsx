@@ -3,7 +3,7 @@ import assets from "../assets/assets";
 import { useAuthContext } from "../context/AuthContext";
 import { useChatContext } from "../context/ChatContext";
 
-const RightSidebar = () => {
+const RightSidebar = ({ mobileOpen = false, onClose }) => {
   const {
     selectedUsers,
     message,
@@ -42,7 +42,23 @@ const RightSidebar = () => {
   if (!selectedUsers && !selectedGroup) return null;
 
   return (
-    <div className="bg-[#8185B2]/10 text-white w-full h-full relative overflow-y-scroll max-md:hidden">
+   <div
+  className={`bg-[#8185B2]/10 text-white w-full h-full relative overflow-y-scroll ${
+    mobileOpen
+      ? "max-md:fixed max-md:inset-0 max-md:z-50 max-md:bg-[#14102a]"
+      : "max-md:hidden"
+  }`}
+>
+  {/* sirf mobile pe dikhne wala back button */}
+  <button
+    type="button"
+    onClick={onClose}
+    className="md:hidden absolute top-3 left-3 z-10 flex items-center gap-1 rounded-full bg-white/10 px-3 py-1.5 text-sm cursor-pointer"
+  >
+    ← Back
+  </button>
+
+  {/* baaki poora purana content as it is */}
 
       {/* 1-1 CHAT SIDEBAR */}
       {selectedUsers && (
