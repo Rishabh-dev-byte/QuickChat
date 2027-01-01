@@ -75,7 +75,10 @@ app.use(
 
 app.use(express.json({ limit: "4mb" })); //reads incoming JSON request bodies and makes the parsed data available through req.body.
 app.use(cookieParser()); //This middleware parses cookies sent with incoming requests and makes them available through req.cookies.
-
+// health check (UptimeRobot isko ping karega)
+app.get("/health", (req, res) => {
+  res.status(200).json({ status: "ok", uptime: process.uptime() });
+});
 //routes
 import userRouter from "./routes/user.route.js";
 import messageRouter from "./routes/message.route.js";
